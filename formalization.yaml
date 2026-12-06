@@ -79,21 +79,24 @@ status:
   axioms: []
 
 automation:
-  category: ai-generated
-  tools:
-    - name: Gemini (Google DeepMind)
-      role: proof-generation
-  human_review: true
+  methods:
+    - method: agent
+      models:
+        - Gemini
+      framework: Google DeepMind multi-agent proving harness
+      tool_setup: >-
+        Gemini multi-agent system performing proof construction, Lean 4
+        formalization against Mathlib, kernel and axiom verification,
+        comparator checking, and AMS paper preparation.
 
 fidelity:
-  level: exact
   divergences: ""
 
 review:
-  reviewed: true
+  status: self-assessed
   reviewers:
     - Shubham Milind Phal
-  methodology: >-
+  notes: >-
     Verified from a clean checkout under Lean v4.35.0-rc2 (pinned Mathlib4
     v4.35.0-rc2) at default 200,000 heartbeats with zero warnings under the
     full mathlibStandardSet linter suite, strict standard-axiom audit
