@@ -1,0 +1,313 @@
+version: "v0.4"
+
+project:
+  name: arxiv-2606-28315
+  description: >-
+    Lean 4 formalization answering the uniform exponential growth question of
+    Iurlano and Raidl (arXiv:2606.28315, Section 4; J. Combin. Des., 2026) in
+    the affirmative for uniformly reflection-symmetric frequency rectangles
+    FR(k*n, n; k): proves minOddURS n <= minOddURSSimp n <= 3^(n / 2) for every
+    even n >= 2 (giving an absolute constant C = sqrt 3 < 1.7321 with
+    k_URS(n) <= C^n) and strengthens this asymptotically to the quasipolynomial
+    upper bound minOddURS n <= qbfMulBound (n / 2) <= qbfBinBound (n / 2) =
+    O(n^((log_2 n) / 2)) (so limsup (log k_URS(n)) / n^alpha = 0 for every
+    alpha > 0, with qbfMulBound m = 1 when m = 2^s and m - 1 when m = 2^s + 1),
+    alongside quadratic projective bounds k_URS(q + 1) <= q(q - 1)/2 via
+    PSL_2(F_q) for every odd prime power q >= 3, dihedral coset-surgery bounds
+    for row-simple URS spectra (including k_URS^simp(10) <= 119 and realization
+    of every odd k in [119, 362761]), generalized-dihedral and 2-mod-4
+    nonexistence theorems for group-induced URS designs, exact phase-transition,
+    Eulerian, cycle-parity, intercalate, and Cayley bounds on minimal reflection
+    asymmetry (including Delta*(3, k) = 9, Delta*(5, 1) = 42 vs Delta*(5, k) =
+    30 for odd k >= 3, and non-Boolean Cayley floor n^3 / 8 sharp at D_8), and
+    hypergraph/entropy enumeration bounds on row-simple URS families.
+  authors:
+    - Shubham Milind Phal
+    - Gemini (Google DeepMind)
+  license: Apache-2.0
+  responsible_maintainers:
+    - Shubham Milind Phal
+
+classification:
+  arxiv:
+    - cs.DM
+    - math.CO
+  msc2020:
+    - "05B15"
+    - "20B35"
+    - "62K05"
+    - "68R05"
+
+sources:
+  - type: preprint
+    title: "Pairwise Reflection Symmetry in Frequency Rectangles"
+    authors:
+      - Enrico Iurlano
+      - Gunther R. Raidl
+    location: "https://arxiv.org/abs/2606.28315"
+    relationship: background
+    note: >-
+      arXiv:2606.28315 (v1 June 26, 2026; v2 November 3, 2026; published in
+      Journal of Combinatorial Designs, 2026, doi:10.1002/jcd.70050),
+      introducing uniformly reflection-symmetric frequency rectangles URS(n, k)
+      and asking in Section 4 whether there exists an absolute constant C > 1
+      such that the minimal odd multiplicity k_URS(n) satisfies k_URS(n) <= C^n
+      for all even n >= 2.
+    license: arXiv-nonexclusive-distrib-1.0
+    author_endorsement: not-contacted
+  - type: original-proof
+    title: "Pairwise Reflection Symmetry in Frequency Rectangles: Quasipolynomial Bounds, Group Rigidity, Minimal Asymmetry, and Enumeration"
+    authors:
+      - Shubham Milind Phal
+      - Gemini (Google DeepMind)
+    location: "paper/arxiv_2606_28315.pdf"
+    relationship: other
+    note: >-
+      Self-contained 28-page companion paper bundled at
+      paper/arxiv_2606_28315.tex and paper/arxiv_2606_28315.pdf with complete
+      proofs of all fifteen main theorems, line-anchored correspondence to
+      Arxiv260628315.lean, and candid discussion of remaining open questions on
+      uniform polynomial bounds for k_URS(n), exact values such as k_URS(10),
+      k_URS(14), and Delta*(6, 1), and asymptotic enumeration (Section 8.2).
+    license: Apache-2.0
+    author_endorsement: participated
+
+status:
+  completeness: complete
+  sorry_count: 0
+  axiom_count: 0
+  axioms: []
+
+automation:
+  category: ai-generated
+  tools:
+    - name: Gemini (Google DeepMind)
+      role: proof-generation
+  human_review: true
+
+fidelity:
+  level: exact
+  divergences: ""
+
+review:
+  reviewed: true
+  reviewers:
+    - Shubham Milind Phal
+  methodology: >-
+    Verified from a clean checkout under Lean v4.35.0-rc2 (pinned Mathlib4
+    v4.35.0-rc2) at default 200,000 heartbeats with zero warnings under the
+    full mathlibStandardSet linter suite, strict standard-axiom audit
+    (propext, Classical.choice, Quot.sound only; zero sorry, custom axioms,
+    decide, native_decide, or heartbeat overrides), official Lean comparator
+    check on Challenge vs Solution covering all 15 exported theorems, and
+    line-by-line audit of all 23 public definitions and 15 theorem statements
+    against paper/arxiv_2606_28315.pdf.
+
+alignment:
+  definitions:
+    - name: Arxiv260628315.bivariateFreq
+      file: Arxiv260628315.lean
+      line: 64
+      kind: def
+      source_ref: "Section 1, eq. (1.1); Section 8.1"
+    - name: Arxiv260628315.IsFreqRect
+      file: Arxiv260628315.lean
+      line: 70
+      kind: def
+      source_ref: "Section 1; Section 8.1"
+    - name: Arxiv260628315.IsURS
+      file: Arxiv260628315.lean
+      line: 77
+      kind: def
+      source_ref: "Section 1; Section 2; Section 8.1"
+    - name: Arxiv260628315.IsSimpleURS
+      file: Arxiv260628315.lean
+      line: 85
+      kind: def
+      source_ref: "Section 1; Section 4; Section 8.1"
+    - name: Arxiv260628315.IsReducedUnitURS
+      file: Arxiv260628315.lean
+      line: 92
+      kind: def
+      source_ref: "Section 5; Section 8.1"
+    - name: Arxiv260628315.IsStrengthTwoPSCA
+      file: Arxiv260628315.lean
+      line: 103
+      kind: def
+      source_ref: "Section 2, Theorem 2.1(4); Section 8.1"
+    - name: Arxiv260628315.minOddURS
+      file: Arxiv260628315.lean
+      line: 113
+      kind: def
+      source_ref: "Section 1, eq. (1.3); Section 3; Section 8.1"
+    - name: Arxiv260628315.minOddURSSimp
+      file: Arxiv260628315.lean
+      line: 118
+      kind: def
+      source_ref: "Section 1, eq. (1.3); Section 4; Section 8.1"
+    - name: Arxiv260628315.IsQBF
+      file: Arxiv260628315.lean
+      line: 126
+      kind: def
+      source_ref: "Section 2, Definition 2.2; Section 8.1"
+    - name: Arxiv260628315.IsHyperfactorization
+      file: Arxiv260628315.lean
+      line: 137
+      kind: def
+      source_ref: "Section 2, Definition 2.2; Section 8.1"
+    - name: Arxiv260628315.binaryWeight
+      file: Arxiv260628315.lean
+      line: 146
+      kind: def
+      source_ref: "Section 3, Theorem 3.1; Section 8.1"
+    - name: Arxiv260628315.qbfBinBound
+      file: Arxiv260628315.lean
+      line: 152
+      kind: def
+      source_ref: "Section 3, eq. (3.1); Section 8.1"
+    - name: Arxiv260628315.qbfMulBound
+      file: Arxiv260628315.lean
+      line: 162
+      kind: def
+      source_ref: "Section 3, eq. (3.2); Section 8.1"
+    - name: Arxiv260628315.IsGenerouslyTransitive
+      file: Arxiv260628315.lean
+      line: 173
+      kind: def
+      source_ref: "Section 5, Theorem 5.2; Section 8.1"
+    - name: Arxiv260628315.IsGenDihedralOf
+      file: Arxiv260628315.lean
+      line: 180
+      kind: def
+      source_ref: "Section 5, Theorem 5.2; Section 8.1"
+    - name: Arxiv260628315.IsAbstractGenDihedral
+      file: Arxiv260628315.lean
+      line: 191
+      kind: def
+      source_ref: "Section 5, Theorem 5.2; Section 8.1"
+    - name: Arxiv260628315.ursDeviation
+      file: Arxiv260628315.lean
+      line: 199
+      kind: def
+      source_ref: "Section 1, eq. (1.4); Section 6; Section 8.1"
+    - name: Arxiv260628315.minURSDeviation
+      file: Arxiv260628315.lean
+      line: 206
+      kind: def
+      source_ref: "Section 1; Section 6; Section 8.1"
+    - name: Arxiv260628315.intercalateCount
+      file: Arxiv260628315.lean
+      line: 212
+      kind: def
+      source_ref: "Section 6, Theorem 6.3(1); Section 8.1"
+    - name: Arxiv260628315.cayleySquare
+      file: Arxiv260628315.lean
+      line: 219
+      kind: def
+      source_ref: "Section 6, Theorem 6.3(2); Section 8.1"
+    - name: Arxiv260628315.IsSetURS
+      file: Arxiv260628315.lean
+      line: 225
+      kind: def
+      source_ref: "Section 1, eq. (1.2); Section 7; Section 8.1"
+    - name: Arxiv260628315.simpleURSSets
+      file: Arxiv260628315.lean
+      line: 232
+      kind: def
+      source_ref: "Section 7, Theorem 7.1; Section 8.1"
+    - name: Arxiv260628315.allSimpleURSSets
+      file: Arxiv260628315.lean
+      line: 238
+      kind: def
+      source_ref: "Section 7, Theorem 7.1; Section 8.1"
+  statements:
+    - name: Arxiv260628315.isURS_characterization_and_operations
+      file: Arxiv260628315.lean
+      line: 633
+      kind: theorem
+      source_ref: "Theorem 2.1"
+      role: main
+    - name: Arxiv260628315.isQBF_iff_idStacked_and_closure
+      file: Arxiv260628315.lean
+      line: 1487
+      kind: theorem
+      source_ref: "Theorem 2.3"
+      role: main
+    - name: Arxiv260628315.minOddURS_quasipolynomial_and_popcount_bounds
+      file: Arxiv260628315.lean
+      line: 2049
+      kind: theorem
+      source_ref: "Theorem 3.1"
+      role: main
+    - name: Arxiv260628315.minOddURS_subexponential_and_stretched_limit
+      file: Arxiv260628315.lean
+      line: 2190
+      kind: theorem
+      source_ref: "Theorem 3.2"
+      role: main
+    - name: Arxiv260628315.kurs_uniform_exponential_bound
+      file: Arxiv260628315.lean
+      line: 2240
+      kind: theorem
+      source_ref: "Theorem 3.3"
+      role: main
+    - name: Arxiv260628315.minOddURS_projective_quadratic_bound
+      file: Arxiv260628315.lean
+      line: 2789
+      kind: theorem
+      source_ref: "Theorem 3.4"
+      role: main
+    - name: Arxiv260628315.simpleURS_duality_even_and_pow2_iff
+      file: Arxiv260628315.lean
+      line: 3191
+      kind: theorem
+      source_ref: "Theorem 4.1"
+      role: main
+    - name: Arxiv260628315.simpleURS_odd_quasipolynomial_and_spectrum
+      file: Arxiv260628315.lean
+      line: 5604
+      kind: theorem
+      source_ref: "Theorem 4.2"
+      role: main
+    - name: Arxiv260628315.urs_unit_group_rigidity_and_exact_count
+      file: Arxiv260628315.lean
+      line: 6182
+      kind: theorem
+      source_ref: "Theorem 5.1"
+      role: main
+    - name: Arxiv260628315.groupInduced_lambda_two_odd_rigidity_and_even_breakdown
+      file: Arxiv260628315.lean
+      line: 6947
+      kind: theorem
+      source_ref: "Theorem 5.2"
+      role: main
+    - name: Arxiv260628315.groupInduced_odd_two_mod_four_impossible
+      file: Arxiv260628315.lean
+      line: 6985
+      kind: theorem
+      source_ref: "Theorem 5.3"
+      role: main
+    - name: Arxiv260628315.minURSDeviation_zero_iff_and_phase_transition
+      file: Arxiv260628315.lean
+      line: 7243
+      kind: theorem
+      source_ref: "Theorem 6.1"
+      role: main
+    - name: Arxiv260628315.minURSDeviation_odd_eulerian_and_separation
+      file: Arxiv260628315.lean
+      line: 8131
+      kind: theorem
+      source_ref: "Theorem 6.2"
+      role: main
+    - name: Arxiv260628315.minURSDeviation_intercalate_cayley_and_even_bounds
+      file: Arxiv260628315.lean
+      line: 8493
+      kind: theorem
+      source_ref: "Theorem 6.3"
+      role: main
+    - name: Arxiv260628315.simpleURS_enumeration_and_entropy_bounds
+      file: Arxiv260628315.lean
+      line: 9002
+      kind: theorem
+      source_ref: "Theorem 7.1"
+      role: main

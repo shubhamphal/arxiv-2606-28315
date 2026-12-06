@@ -1,0 +1,27 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Arxiv260628315.isURS_characterization_and_operations",
+    "Arxiv260628315.isQBF_iff_idStacked_and_closure",
+    "Arxiv260628315.minOddURS_quasipolynomial_and_popcount_bounds",
+    "Arxiv260628315.minOddURS_subexponential_and_stretched_limit",
+    "Arxiv260628315.kurs_uniform_exponential_bound",
+    "Arxiv260628315.minOddURS_projective_quadratic_bound",
+    "Arxiv260628315.simpleURS_duality_even_and_pow2_iff",
+    "Arxiv260628315.simpleURS_odd_quasipolynomial_and_spectrum",
+    "Arxiv260628315.urs_unit_group_rigidity_and_exact_count",
+    "Arxiv260628315.groupInduced_lambda_two_odd_rigidity_and_even_breakdown",
+    "Arxiv260628315.groupInduced_odd_two_mod_four_impossible",
+    "Arxiv260628315.minURSDeviation_zero_iff_and_phase_transition",
+    "Arxiv260628315.minURSDeviation_odd_eulerian_and_separation",
+    "Arxiv260628315.minURSDeviation_intercalate_cayley_and_even_bounds",
+    "Arxiv260628315.simpleURS_enumeration_and_entropy_bounds"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

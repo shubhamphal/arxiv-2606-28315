@@ -1,0 +1,850 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[textwidth=6.1in,textheight=8.6in,centering]{geometry}
+\usepackage{booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\raggedbottom
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leandecl}[1]{\texttt{#1}}
+
+\title[Uniformly Reflection-Symmetric Frequency Rectangles]{Quasipolynomial and Projective Bounds, Simple Spectra,\\Group Rigidity, and Deviation Theory for\\Uniformly Reflection-Symmetric Frequency Rectangles}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 05B15, 20B35; Secondary 62K05, 68R05}
+\keywords{Frequency rectangles, Latin squares, uniform reflection symmetry, quad-balanced one-factorizations, hyperfactorizations, generously transitive permutation groups, projective special linear groups, generalized dihedral groups, intercalates, perfect sequence covering arrays}
+
+\begin{document}
+
+\begin{abstract}
+A frequency rectangle of type $\mathrm{FR}(k n, n; k)$ is a $(k n) \times n$ array over an $n$-element symbol set whose rows are permutations and in which each symbol appears $k$ times in every column; it is uniformly reflection-symmetric ($\mathrm{URS}(n, k)$) if for every pair of distinct columns $j_1 \neq j_2$ and all symbols $p, q$, the ordered pairs $(p, q)$ and $(q, p)$ occur equally often among the rows, and simple ($\mathrm{SimpleURS}(n, k)$) if all $k n$ rows are distinct. When $n \ge 3$ is odd, no $\mathrm{URS}(n, k)$ exists for any odd $k$; for every even $n \ge 2$, the threshold $k_{\mathrm{URS}}(n)$ (and its simple counterpart $k_{\mathrm{URS}}^{\mathrm{simp}}(n)$) is the least odd $k \ge 1$ admitting a $\mathrm{URS}(n, k)$ (respectively, a $\mathrm{SimpleURS}(n, k)$). Answering the open threshold problem for even $n$, we prove that $k_{\mathrm{URS}}(n)$ is not merely bounded by $C^n$ for a uniform constant $C > 1$, but is quasipolynomial in $n$: introducing quad-balanced $r$-factorizations ($\mathrm{QBF}(n, r)$) and combining recursive $(m \mapsto m + 2)$ augmentation, direct products, and hyperfactorization reduction, we establish explicit multiplicative and binary bounds $k_{\mathrm{URS}}(n) \le R_{\mathrm{mul}}(n) \le R_{\mathrm{bin}}(n) \le \min\{2^{\binom{\lfloor \log_2 n \rfloor + 2}{2} - 3}, (n - 3)^{s_2(n) - 1}\}$ (and $R_{\mathrm{bin}}(n) < 2^{n/2}$), so that $k_{\mathrm{URS}}(n) = 2^{O((\log n)^2)}$, $\log k_{\mathrm{URS}}(n) / n^\varepsilon \to 0$ for every $\varepsilon > 0$, and $k_{\mathrm{URS}}(n) \le C^n$ eventually for every $C > 1$ (and for all even $n \ge 2$ at $C = \sqrt{2}$). Via the generous transitivity of $\mathrm{PSL}_2(\mathbb{F}_q)$ on $\mathbb{P}^1(\mathbb{F}_q)$ for every prime power $q \equiv 3 \pmod{4}$, we further obtain $k_{\mathrm{URS}}(2^s(q + 1)) \le k_{\mathrm{URS}}^{\mathrm{simp}}(2^s(q + 1)) \le q(q - 1)/2$, giving quadratic bounds on infinitely many even orders by Dirichlet's theorem modulo $4$. By dihedral double-coset surgery, we prove $k_{\mathrm{URS}}^{\mathrm{simp}}(n) \le (2n - 1) R_{\mathrm{mul}}(n) < 2^n$, realize every odd $k$ in $[(2n - 1) R_{\mathrm{mul}}(n), (n - 1)! - (2n - 1) R_{\mathrm{mul}}(n)]$ for all even $n \ge 6$, and sharpen the first non-power-of-$2$ cases to $k_{\mathrm{URS}}^{\mathrm{simp}}(6) \le 9$ and $k_{\mathrm{URS}}^{\mathrm{simp}}(10) \le 119$ (via $\mathrm{AGL}_1(\mathbb{F}_8)$-covariant decomposition). We establish Boolean-group rigidity and the exact count $(2^s - 1)! / |\mathrm{GL}_s(\mathbb{F}_2)|$ at $k = 1$ (giving $k_{\mathrm{URS}}(6) = 3$), generalized-dihedral rigidity of group-induced $\mathrm{URS}(n, 2)$ for odd $n$ together with non-generalized-dihedral counterexamples of every order $2 \cdot 2^s$ ($s \ge 4$), and impossibility of group-induced $\mathrm{URS}(n, k)$ whenever $n \equiv 2 \pmod{4}$ and $k$ is odd. Finally, we determine the exact $L^1$ reflection-asymmetry threshold, Eulerian odd-order floor $3\binom{n}{2}$, permutation-sign refinements ($\Delta^*(3, k) = 9$, $\Delta^*(5, 1) = 42$ versus $\Delta^*(5, k) = 30$ for odd $k \ge 3$, $\Delta^*(6, 1) \in [24, 36]$), intercalate duality and the sharp Cayley bound $n^3/8$, and matching entropy bounds on the family of simple $\mathrm{URS}$ sets in $S_n$. Every definition and theorem is completely formalized and verified without unproved assumptions in Lean 4 using Mathlib.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Background and problem formulation}
+
+Frequency rectangles (also known as frequency squares of rectangular shape or Youden-type row-permutation arrays; see Andersen and Hilton \cite{r1} and Keedwell and D\'enes \cite{r10}) generalize Latin squares by repeating each symbol a uniform number $k$ of times per column while keeping each row a complete permutation of an $n$-element alphabet $[n] = \{0, 1, \dots, n - 1\}$. In the notation of Enrico Iurlano and G\"unther R. Raidl \cite[Definition~1, p.~3]{r9}, an array $A \in [n]^{(k n) \times n}$ has type $\mathrm{FR}(k n, n; k)$ if each row $A_i$ is a bijection $[n] \to [n]$ and each column $j \in [n]$ contains every symbol $p \in [n]$ exactly $k$ times. Motivated by symmetry-breaking and balanced crossover design in combinatorial optimization and by strength-$2$ perfect sequence covering arrays (Yuster \cite{r12}, Gentle and Wanless \cite{r6}, Iurlano \cite{r8}), Iurlano and Raidl \cite[Definitions 2--3, pp.~3--4]{r9} introduced \emph{uniform reflection symmetry}: writing
+\begin{equation}
+N_A(j_1, j_2; p, q) = \bigl|\{i \in [k n] : A_{i, j_1} = p \text{ and } A_{i, j_2} = q\}\bigr| \tag{1.1}
+\end{equation}
+
+for the bivariate column-pair frequency (\texttt{L64}), a frequency rectangle $A \in \mathrm{FR}(k n, n; k)$ is \emph{uniformly reflection-symmetric}, written $A \in \mathrm{URS}(n, k)$ (\texttt{L77}), if
+\begin{equation}
+N_A(j_1, j_2; p, q) = N_A(j_1, j_2; q, p) \qquad \text{for all } j_1 \neq j_2 \text{ and all } p, q \in [n], \tag{1.2}
+\end{equation}
+
+and \emph{simple}, written $A \in \mathrm{SimpleURS}(n, k)$ (\texttt{L85}), if in addition the rows $A_i$ are pairwise distinct elements of the symmetric group $S_n$.
+
+Whenever $k$ is even, pairing each row of any $k/2$ cyclic Latin squares with its column-wise reflection or pairing each rotation of a dihedral group with its involutive reflection produces an explicit $\mathrm{URS}(n, k)$ for every $n \ge 1$; indeed, dihedral cosets yield a $\mathrm{SimpleURS}(n, k)$ for every even $k \in [2, (n - 1)!]$ \cite[Proposition~1, p.~5; Proposition~2, p.~9]{r9}. By contrast, pairing off-diagonal occurrences in any two distinct columns shows that $k n$ must be even whenever $n \ge 2$ and $\mathrm{URS}(n, k) \neq \emptyset$ \cite[Lemma~1, p.~5]{r9}, so no $\mathrm{URS}(n, k)$ exists when both $n \ge 3$ and $k$ are odd. The entire existence question for $\mathrm{URS}(n, k)$ therefore concentrates on \textbf{even $n \ge 2$ and odd $k \ge 1$}. By vertical stacking with $\mathrm{URS}(n, 2)$, the set of odd $k \ge 1$ admitting a $\mathrm{URS}(n, k)$ is an upward-closed ray of odd integers beginning at the threshold
+\begin{equation}
+k_{\mathrm{URS}}(n) = \inf\bigl\{k \in \mathbb{N} : k \text{ is odd and } \mathrm{URS}(n, k) \neq \emptyset\bigr\}, \tag{1.3}
+\end{equation}
+
+and analogously one defines the simple odd threshold (\texttt{L113}, \texttt{L118})
+\begin{equation}
+k_{\mathrm{URS}}^{\mathrm{simp}}(n) = \inf\bigl\{k \in \mathbb{N} : k \text{ is odd and } \mathrm{SimpleURS}(n, k) \neq \emptyset\bigr\}. \tag{1.4}
+\end{equation}
+
+Because the full symmetric group $S_n$ has size $(n - 1)! \cdot n$ and satisfies (1.2), and because stacking $\mathrm{URS}(n, n - 1)$ or taking a trivial hyperfactorization of $K_n$ shows $k_{\mathrm{URS}}(n) \le (n - 1)!/2$ and in fact yields a superexponential upper bound via $(n - 3)!!$, Iurlano and Raidl established $k_{\mathrm{URS}}(2^s) = 1$ (from Boolean Cayley tables \cite[Theorem~1, p.~7]{r9}), proved by direct product and integer-linear-programming/hyperfactorization constructions that $k_{\mathrm{URS}}(2^s \cdot 3) \le 3$ (with equality at $n = 6$), $k_{\mathrm{URS}}(10) \le 7$, and computed bounded values for small even $n$ \cite[Table~1, pp.~10--11]{r9}, while proving finiteness of $k_{\mathrm{URS}}(n)$ for all even $n \ge 2$ only via $(n - 3)!!$-scale hyperfactorizations (see Cameron \cite{r5} and Boros, Jungnickel, and Vanstone \cite[Theorem~2.1, pp.~10--11]{r3}, together with recent association-scheme analyses of perfect-matching designs by Bamberg and Klawuhn \cite{r2}). In Section~4 of \cite[p.~13]{r9}, Iurlano and Raidl explicitly posed the problem of determining whether there exists an absolute constant $C > 1$ such that $k_{\mathrm{URS}}(n) \le C^n$ for all even $n \ge 2$, and more ambitiously of understanding the asymptotic growth of $k_{\mathrm{URS}}(n)$ and $k_{\mathrm{URS}}^{\mathrm{simp}}(n)$, the rigidity of small-$k$ and group-induced $\mathrm{URS}$ designs, and the quantitative behavior of minimal reflection asymmetry when exact $\mathrm{URS}$ designs do not exist.
+
+\subsection{Summary of main results}
+
+We resolve the uniform exponential threshold question in a far stronger quasipolynomial form and develop a comprehensive structural, group-theoretic, extremal, and enumerative theory across six tightly linked pillars (fifteen main theorems, all formalized in \texttt{L60}):
+\begin{enumerate}
+\item \textbf{Foundations and quad-balanced $r$-factorizations (Section~2, Theorems~2.1 and 2.3).} We prove that for $n \ge 2$, column equireplication is automatically forced by row bijectivity and (1.2); establish parity obstruction, vertical stacking, Kronecker products (preserving simplicity), strength-$2$ PSCA containment, and row-inversion duality (\texttt{L633}). We then isolate the exact combinatorial core behind odd-$k$ $\mathrm{URS}$ constructions: \emph{quad-balanced $r$-factorizations} $\mathrm{QBF}(n, r)$ (\texttt{L126}), equivalent to $\mathrm{URS}(n, r)$ obtained by stacking $r$ identity rows onto $r(n - 1)$ fixed-point-free involutions. We prove that $\mathrm{QBF}(n, r)$ strictly generalizes $c$-hyperfactorizations of $K_n$ (which yield $\mathrm{QBF}(n, c(n - 3))$, whereas $\mathrm{QBF}(6 \cdot 2^s, 3)$ already beats every $c$-hyperfactorization parameter $c(6 \cdot 2^s - 3)$ for all $s \ge 1$ and $c \ge 1$) and satisfies three closure rules: direct product $(n_1, r_1) \otimes (n_2, r_2) \mapsto (n_1 n_2, r_1 r_2)$, free doubling $(n, r) \mapsto (2n, r)$, and \textbf{injectivity-preserving $(m \mapsto m + 2)$ augmentation} $(m, r) \mapsto (m + 2, (m - 1) r)$ (\texttt{L1487}). This single augmentation step improves the index cost of adding two vertices by matching the Boros--Jungnickel--Vanstone doubling-plus-two recursion directly at the weaker $\mathrm{QBF}$ level while avoiding any fixed-point-free 1-factorization overhead and simultaneously preserving distinctness of all involutions.
+\item \textbf{Quasipolynomial, popcount, multiplicative, and projective bounds (Section~3, Theorems~3.1--3.4).} Iterating free doubling on $0$-bits and two-vertex augmentation on $1$-bits in base $2$ yields an explicit odd recursive bound $R_{\mathrm{bin}}(n)$ (\texttt{L152}), refined via direct-product factorization to $R_{\mathrm{mul}}(n) \le R_{\mathrm{bin}}(n)$ (\texttt{L162}), satisfying for all even $n \ge 2$
+\begin{equation}
+k_{\mathrm{URS}}(n) \le R_{\mathrm{mul}}(n) \le R_{\mathrm{bin}}(n) \le 2^{\binom{\lfloor \log_2 n \rfloor + 2}{2} - 3}, \qquad R_{\mathrm{bin}}(n) < 2^{n/2}, \tag{1.5}
+\end{equation}
+\end{enumerate}
+
+and $R_{\mathrm{bin}}(n) \le (n - 3)^{s_2(n) - 1}$ for all even $n \ge 4$, where $s_2(n)$ is the binary popcount (\texttt{L146}, \texttt{L2049}). In particular:
+\begin{itemize}
+\item $k_{\mathrm{URS}}(2^a + 2^b) \le R_{\mathrm{bin}}(2^a + 2^b) = 2^{a - b + 1} - 1$ for all $1 \le b < a$ (linear in $n / 2^b$);
+\item $R_{\mathrm{mul}}$ strictly outperforms $R_{\mathrm{bin}}$ whenever $n$ has low-weight odd factors (for instance $R_{\mathrm{mul}}(60 \cdot 2^s) \le 21$ versus $R_{\mathrm{bin}}(60 \cdot 2^s) = 891$, a factor-$42.4$ reduction, and $R_{\mathrm{mul}}(62 \cdot 2^s) \le 1239$ versus $R_{\mathrm{bin}}(62 \cdot 2^s) = 52569$);
+\item $\lim_{m \to \infty} (\log k_{\mathrm{URS}}(2(m + 1))) / (2(m + 1))^\varepsilon = 0$ for every $\varepsilon > 0$, $k_{\mathrm{URS}}(n) \le C^n$ eventually for every real $C > 1$ (\texttt{L2190}), and uniformly for all even $n \ge 2$ with $C = \sqrt{2} \approx 1.4142$ (\texttt{L2240}), answering the exponential bound question of \cite[Section~4, p.~13]{r9} completely.
+\end{itemize}
+
+Complementing the binary recursion on dense-popcount integers, we prove that for every finite field $F$ with $|F| = q \equiv 3 \pmod{4}$, the projective special linear group $\mathrm{PSL}_2(F)$ acts generously transitively on $\mathbb{P}^1(F)$ of size $q + 1$ with odd index $q(q - 1)/2$, yielding
+\begin{equation}
+k_{\mathrm{URS}}\bigl(2^s(q + 1)\bigr) \le k_{\mathrm{URS}}^{\mathrm{simp}}\bigl(2^s(q + 1)\bigr) \le \frac{q(q - 1)}{2} \tag{1.6}
+\end{equation}
+
+for every $s \ge 0$, and hence $k_{\mathrm{URS}}(p + 1) \le k_{\mathrm{URS}}^{\mathrm{simp}}(p + 1) \le \binom{p}{2}$ for infinitely many primes $p \equiv 3 \pmod{4}$ (\texttt{L2789}). Note that already at $n = 332$ ($p = 331 \equiv 3 \pmod{4}$), $\binom{331}{2} = 54615 < R_{\mathrm{mul}}(332) = 90139$, and for simple designs $\mathrm{PSL}_2(F)$ beats $(2n - 1) R_{\mathrm{mul}}(n)$ already at $n = 12$ ($55 < 69$), $n = 20$ ($171 < 273$), and $n = 28$ ($351 < 1815$, with $q = 3^3 = 27$).
+\begin{enumerate}
+\item \textbf{Simple $\mathrm{URS}$ duality, quasipolynomial threshold, and exact/near-complete odd spectrum (Section~4, Theorems~4.1--4.2).} Complementing in $S_n$ yields $\mathrm{SimpleURS}(n, k) \neq \emptyset \iff \mathrm{SimpleURS}(n, (n - 1)! - k) \neq \emptyset$; we completely characterize even-$k$ existence ($k \le (n - 1)!$) and all-$k$ existence for powers of $2$ ($1 \le k \le (2^s - 1)!$) (\texttt{L3191}). For general even $n \ge 2$, a $\mathrm{QBF}(n, r)$ cannot be made simple merely by deleting duplicate rows because it stacks $r$ copies of the identity and may repeat involutions. We overcome both obstructions by \emph{dihedral double-coset surgery}: given any $\mathrm{QBF}(n, r)$ on even $n = 2m \ge 12$, we replace the $r$ identity rows and all $r(n - 1)$ involutions by pairwise disjoint conjugate dihedral subgroups $D_n^{(1)}, \dots, D_n^{(r)}$ and $D_n$-cosets $M_t H_t$, removing the canceled rows to leave a set of $r(2n - 1) n$ \emph{distinct} permutations forming a $\mathrm{SimpleURS}(n, (2n - 1) r)$. Counting bad conjugators via centralizers of fixed-point-free involutions in $S_{2m}$ gives the explicit avoidance budget, establishing
+\begin{equation}
+k_{\mathrm{URS}}^{\mathrm{simp}}(n) \le (2n - 1) R_{\mathrm{mul}}(n) \le (2n - 1) R_{\mathrm{bin}}(n) < \min\bigl\{2^n, \, 2^{\binom{\lfloor \log_2 n \rfloor + 3}{2} - 3}\bigr\} \tag{1.7}
+\end{equation}
+\end{enumerate}
+
+for all even $n \ge 2$, arbitrary-base subexponentiality $k_{\mathrm{URS}}^{\mathrm{simp}}(n) \le C^n$ eventually for every $C > 1$, and existence of $\mathrm{SimpleURS}(n, k)$ for \textbf{every odd $k$} in the symmetric interval $[(2n - 1) R_{\mathrm{mul}}(n), (n - 1)! - (2n - 1) R_{\mathrm{mul}}(n)]$ for all even $n \ge 6$ (\texttt{L5604}). The two small cases $n = 6$ and $n = 10$ where the generic Stirling-type surgery budget does not yet kick in are treated by sharper algebraic surgeries: at $n = 6$ we obtain $k_{\mathrm{URS}}^{\mathrm{simp}}(6) \le 9$ (versus $(2 \cdot 6 - 1) \cdot 3 = 33$) and every odd $k \in [9, 111]$; at $n = 10$ we construct an $\mathrm{AGL}_1(\mathbb{F}_8)$-covariant union of $7$ conjugate dihedral groups and $56$ dihedral cosets whose punctured remainder has size $1190 = 119 \cdot 10$ (versus $(2 \cdot 10 - 1) \cdot 7 = 133$), giving $k_{\mathrm{URS}}^{\mathrm{simp}}(10) \le 119$ and every odd $k \in [119, 362761]$.
+\begin{enumerate}
+\item \textbf{Algebraic rigidity, parity dichotomy at $k = 2$, and the $n \equiv 2 \pmod{4}$ group obstruction (Section~5, Theorems~5.1--5.3).} At $k = 1$, every reduced $\mathrm{URS}(n, 1)$ is the Cayley addition table of a unique elementary abelian $2$-group $(\mathbb{Z}/2\mathbb{Z})^s$ on $[n]$ with neutral element $0$, so $n = 2^s$, $k_{\mathrm{URS}}(n) = 1 \iff n = 2^s$ ($s \ge 1$), $k_{\mathrm{URS}}(6) = 3$, and the exact number of reduced $\mathrm{URS}(2^s, 1)$ equals $(2^s - 1)! / \prod_{i = 0}^{s - 1} (2^s - 2^i)$ (\texttt{L6182}). For arbitrary subgroups $G \le S_n$ with $|G| = k n$, the underlying set of $G$ induces a $\mathrm{SimpleURS}(n, k)$ if and only if $G$ is generously transitive. At $k = 2$, we prove a sharp parity dichotomy (\texttt{L6947}): for every odd $n \ge 3$ and basepoint $z \in [n]$, a subgroup $G \le S_n$ of order $2n$ is generously transitive if and only if $G = \mathrm{Dih}(A)$ for a \emph{unique} abelian group structure $A$ on $[n]$ with zero $z$; in contrast, for every $s \ge 4$ ($n = 2^s \ge 16$), the semidirect product $(\mathbb{Z}/2\mathbb{Z})^s \rtimes \langle \sigma \rangle$ where $\sigma$ swaps coordinates $(0 \leftrightarrow 1)(2 \leftrightarrow 3)$ is generously transitive of order $2 \cdot 2^s$ (inducing a $\mathrm{SimpleURS}(2^s, 2)$) yet is \emph{not} abstractly generalized dihedral. Finally, for every $n \ge 6$ with $n \equiv 2 \pmod{4}$ and every odd $k$, \textbf{no subgroup} $G \le S_n$ of order $k n$ can induce a $\mathrm{SimpleURS}(n, k)$ (\texttt{L6985}): this explains structurally why our $\mathrm{SimpleURS}(6, 9)$, $\mathrm{SimpleURS}(10, 119)$, and general $n \equiv 2 \pmod{4}$ odd-$k$ constructions \emph{must} be non-group designs, whereas $n \equiv 0 \pmod{4}$ admits the $\mathrm{PSL}_2(\mathbb{F}_q)$ group designs of Theorem~3.4.
+\item \textbf{Quantitative $L^1$ reflection-deviation theory and intercalate duality (Section~6, Theorems~6.1--6.3).} Defining the $L^1$ reflection asymmetry (\texttt{L199})
+\begin{equation}
+\Delta(A) = \sum_{0 \le j_1 < j_2 < n} \sum_{0 \le p < q < n} \bigl|N_A(j_1, j_2; p, q) - N_A(j_1, j_2; q, p)\bigr| \tag{1.8}
+\end{equation}
+\end{enumerate}
+
+and its minimum $\Delta^*(n, k) = \min_{A \in \mathrm{FR}(k n, n; k)} \Delta(A)$ (\texttt{L206}), we establish parity congruence $\Delta(A) \equiv \binom{n}{2} k n \pmod{2}$, subadditivity $\Delta^*(n, k_1 + k_2) \le \Delta^*(n, k_1) + \Delta^*(n, k_2)$, exact vanishing $\Delta^*(n, k) = 0 \iff [n = 1 \text{ or } k \text{ even or } (n \text{ even and } k \ge k_{\mathrm{URS}}(n))]$, and the positive even floor $\Delta^*(n, k) \ge 2$ below $k_{\mathrm{URS}}(n)$ (\texttt{L7243}). For odd $n \ge 3$ and odd $k$, an Eulerian directed-imbalance argument on every column pair gives the universal floor $\Delta^*(n, k) \ge 3\binom{n}{2}$; at $k = 1$ (Latin squares), a cycle-parity analysis of symbol-pair derangements strengthens this to $\Delta^*(n, 1) \ge 3\binom{n}{2} + \lfloor (n - 1)^2 / 2 \rfloor$ for all $n \equiv 1 \pmod{4}$ ($n \ge 5$) and $\Delta^*(n, 1) \ge n(n - 2)$ for all $n \equiv 2 \pmod{4}$ ($n \ge 6$). Thus $\Delta^*(n, 1)$ is \emph{strictly larger} than the multi-layer limit for $n \equiv 1 \pmod{4}$: we determine $\Delta^*(3, k) = 9$ for all odd $k$ and resolve $n = 5$ completely, proving $\Delta^*(5, 1) = 42$ (ruling out the $(2, 3)$ sign split in $S_5$ to raise $30 + 8 = 38$ to $42$, matched by a concrete $5 \times 5$ Latin square) while $\Delta^*(5, k) = 30 = 3\binom{5}{2}$ for all odd $k \ge 3$ (matched by an explicit row-simple $\mathrm{FR}(15, 5; 3)$) (\texttt{L8131}). At $k = 1$ we prove the exact intercalate duality $\Delta(A) + 2 I(A) = n\binom{n}{2}$ (linking $\Delta(A)$ directly to the classical intercalate theory of Heinrich and Wallis \cite{r7}, Browning, Stones, and Wanless \cite{r4}, and Kwan and Sudakov \cite{r11}), evaluate every group Cayley square via $2\Delta(\mathrm{Cay}(G)) = n^2(n - i_2(G))$ where $i_2(G) = |\{g \in G : g^2 = 1\}|$, deduce the universal non-Boolean Cayley lower bound $\Delta(\mathrm{Cay}(G)) \ge n^3/8$ (with equality achieved by $D_8$ at $n = 8$, where $i_2(D_8) = 6$ and $\Delta = 64$), prove $\Delta^*(2^s m, 1) \le (2^s m)^2(2^s m - 2^s)/4$ via $\mathrm{Dih}(\mathbb{Z}/m\mathbb{Z}) \times (\mathbb{Z}/2\mathbb{Z})^{s - 1}$ for odd $m \ge 3$, and bracket $\Delta^*(6, 1) \in [24, 36]$ (\texttt{L8493}).
+\begin{enumerate}
+\item \textbf{Enumeration and entropy of simple $\mathrm{URS}$ families (Section~7, Theorem~7.1).} For the family $\mathcal{S}_{n, k}$ of $k n$-element simple $\mathrm{URS}$ subsets of $S_n$ and $\mathcal{S}_n = \bigcup_{k = 1}^{(n - 1)!} \mathcal{S}_{n, k}$ (\texttt{L232}, \texttt{L238}), we establish binomial lower and upper bounds at even $k$, at arbitrary $k$ for $n = 2^s$, and across the odd surgery spectrum for even $n \ge 6$, proving $\log(|\mathcal{S}_n| + 1) \ge \frac{\log 2}{2n} \, n!$ for all $n \ge 3$ (sharpened to $\frac{\log 2}{2^s} (2^s)!$ at $n = 2^s$) together with the strict global sparsity bound $|\mathcal{S}_n| < 2^{n! - \binom{n}{2}}$ for all $n \ge 3$ (\texttt{L9002}).
+\end{enumerate}
+
+\subsection{Attributions and novelty overview}
+
+To keep attribution transparent throughout: the foundational notions of $\mathrm{FR}$, $\mathrm{URS}$, $\mathrm{SimpleURS}$, $k_{\mathrm{URS}}$, Boolean-group characterization and counting at $k = 1$, generous-transitivity equivalence for group-induced designs, direct product and vertical stacking, PSCA containment, and dihedral-coset constructions for even $k$ and $n = 2^s$ follow Iurlano and Raidl \cite{r9} (with exact cross-references given at each theorem), and the $(m \mapsto m + 2)$ augmentation principle in Theorem~2.3(5) adapts the hyperfactorization recursion of Boros, Jungnickel, and Vanstone \cite[Theorem~2.1, pp.~10--11]{r3} to the broader class of quad-balanced $r$-factorizations while avoiding fixed-point-free $1$-factorization hypotheses and preserving injectivity. The $\mathrm{QBF}$ identity-stacking equivalence and strict parameter separation from hyperfactorizations, the quasipolynomial/popcount/multiplicative bounds $R_{\mathrm{bin}}$ and $R_{\mathrm{mul}}$ and the resulting resolution of the $C^n$ problem, the $\mathrm{PSL}_2(\mathbb{F}_q)$ projective quadratic bounds, the dihedral double-coset surgery theorem for $k_{\mathrm{URS}}^{\mathrm{simp}}(n)$ and the odd simple spectrum (including $k_{\mathrm{URS}}^{\mathrm{simp}}(6) \le 9$ and the $\mathrm{AGL}_1(\mathbb{F}_8)$ construction $k_{\mathrm{URS}}^{\mathrm{simp}}(10) \le 119$), the non-generalized-dihedral even-$n$ counterexamples at $k = 2$, the $n \equiv 2 \pmod{4}$ odd-$k$ impossibility theorem for group-induced $\mathrm{URS}$, the entire quantitative $L^1$ deviation theory (Theorems~6.1--6.3), and the simple-$\mathrm{URS}$ entropy and sparsity bounds (Theorem~7.1) are developed and proved in full self-contained detail here and verified mechanically in Lean 4.
+
+\section{Structural Foundations and Quad-Balanced Factorizations}
+
+\subsection{Basic definitions and structural operations}
+
+Throughout, for $m \in \mathbb{N}$ we identify $[m]$ with $\mathrm{Fin}\,m = \{0, 1, \dots, m - 1\}$, and denote by $S_n = \mathrm{Equiv.Perm}(\mathrm{Fin}\,n)$ the symmetric group on $[n]$. Given $A : [m] \to [n] \to [n]$, the bivariate frequency $N_A(j_1, j_2; p, q)$ is defined by (1.1) (\leandecl{bivariateFreq} (\texttt{L64})). For $A : [k n] \to [n] \to [n]$:
+\begin{itemize}
+\item $A \in \mathrm{FR}(k n, n; k)$ (\texttt{IsFreqRect n k A}, \texttt{L70}) if every row $A_i$ is bijective and $|\{i \in [k n] : A_{i, j} = p\}| = k$ for all $j, p \in [n]$.
+\item $A \in \mathrm{URS}(n, k)$ (\texttt{IsURS n k A}, \texttt{L77}) if $A \in \mathrm{FR}(k n, n; k)$ and (1.2) holds.
+\item $A \in \mathrm{SimpleURS}(n, k)$ (\texttt{IsSimpleURS n k A}, \texttt{L85}) if $A \in \mathrm{URS}(n, k)$ and $i \mapsto A_i$ is injective.
+\item $A$ is a \emph{strength-$2$ perfect sequence covering array} (\texttt{IsStrengthTwoPSCA A}, \texttt{L103}; cf. Yuster \cite{r12}, Gentle and Wanless \cite{r6}, Iurlano \cite{r8}, and \cite[Section~1]{r9}) if every row $A_i$ is bijective and there exists $\lambda \in \mathbb{N}$ such that for all $p \neq q$ in $[n]$, $|\{i : A_i^{-1}(p) < A_i^{-1}(q)\}| = \lambda$.
+\item The odd existence thresholds $k_{\mathrm{URS}}(n)$ and $k_{\mathrm{URS}}^{\mathrm{simp}}(n)$ are defined by (1.3)--(1.4) via \leandecl{minOddURS} (\texttt{L113}) and \leandecl{minOddURSSimp} (\texttt{L118}), using the standard \texttt{sInf} on $\mathbb{N}$.
+\end{itemize}
+
+\begin{theorem}\textnormal{(Characterization, parity, and algebraic closure; \leandecl{isURS\_\allowbreak{}characterization\_\allowbreak{}and\_\allowbreak{}operations} (\texttt{L633}); cf. \cite[Lemma~1, Proposition~1, Corollaries~1--2, pp.~5--6]{r9}).}
+\begin{enumerate}
+\item \emph{(Automatic column balance.)} For all $n \ge 2$, $k \ge 0$, and $A : [k n] \to [n] \to [n]$, $A \in \mathrm{URS}(n, k)$ if and only if each row $A_i$ is bijective and $N_A(j_1, j_2; p, q) = N_A(j_1, j_2; q, p)$ for all $j_1 \neq j_2$ and $p, q \in [n]$.
+\item \emph{(Parity obstruction.)} If $n \ge 2$ and $\mathrm{URS}(n, k) \neq \emptyset$, then $k n$ is even; in particular, if $n \ge 3$ is odd and $k$ is odd, then $\mathrm{URS}(n, k) = \emptyset$.
+\item \emph{(Vertical stacking.)} If $\mathrm{URS}(n, k_1) \neq \emptyset$ and $\mathrm{URS}(n, k_2) \neq \emptyset$, then $\mathrm{URS}(n, k_1 + k_2) \neq \emptyset$.
+\item \emph{(Kronecker product and simplicity preservation.)} Whenever both $\mathrm{URS}(n_1, k_1)$ and $\mathrm{URS}(n_2, k_2)$ are nonempty, so is $\mathrm{URS}(n_1 n_2, k_1 k_2)$; if moreover $n_1, n_2 \ge 1$ and the factors lie in $\mathrm{SimpleURS}$, the product lies in $\mathrm{SimpleURS}(n_1 n_2, k_1 k_2)$.
+\item \emph{(PSCA property and row-inversion duality.)} Every $A \in \mathrm{URS}(n, k)$ is a strength-$2$ PSCA (with $\lambda = k n / 2$ for $n \ge 2$) and its row-wise inverse array $A'_{i, j} = A_i^{-1}(j)$ also lies in $\mathrm{URS}(n, k)$ with $A_i(A'_{i, j}) = j$.
+\item \emph{(Even-$k$ existence.)} For every $n \ge 1$ and every even $k \ge 0$, $\mathrm{URS}(n, k) \neq \emptyset$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Necessity is immediate. Conversely, assume each $A_i$ is bijective and (1.2) holds. For any two distinct columns $j' \neq j$ and any symbol $p \in [n]$, partitioning by the value in the other column gives
+\begin{equation*}
+\bigl|\{i : A_{i, j'} = p\}\bigr| = \sum_{q \in [n]} N_A(j', j; p, q) = \sum_{q \in [n]} N_A(j', j; q, p) = \bigl|\{i : A_{i, j} = p\}\bigr|.
+\end{equation*}
+
+Hence $|\{i : A_{i, j'} = p\}|$ is independent of $j' \in [n]$. Summing over all $j' \in [n]$ yields $n \cdot |\{i : A_{i, j} = p\}| = \sum_{i \in [k n]} |\{j' : A_{i, j'} = p\}| = k n$ (since each $A_i$ is bijective), so $|\{i : A_{i, j} = p\}| = k$ because $n \ge 2 > 0$.
+
+(2) Pick columns $j_1 = 0 \neq 1 = j_2$. Since each row is injective, $A_{i, j_1} \neq A_{i, j_2}$, partitioning $[k n]$ into $L = \{i : A_{i, j_1} < A_{i, j_2}\}$ and $R = \{i : A_{i, j_2} < A_{i, j_1}\}$. By (1.2),
+\begin{equation*}
+|L| = \sum_{p < q} N_A(j_1, j_2; p, q) = \sum_{p < q} N_A(j_1, j_2; q, p) = |R|,
+\end{equation*}
+
+whence $k n = |L| + |R| = 2|L|$ is even. If both $n$ and $k$ are odd, $k n$ is odd, a contradiction.
+
+(3) Concatenating $A_1 \in \mathrm{URS}(n, k_1)$ and $A_2 \in \mathrm{URS}(n, k_2)$ vertically preserves row bijectivity and adds column frequencies ($k_1 + k_2$) and bivariate frequencies linearly.
+
+(4) Given $A_1 \in \mathrm{URS}(n_1, k_1)$ and $A_2 \in \mathrm{URS}(n_2, k_2)$, identify $[n_1 n_2] \cong [n_1] \times [n_2]$ and $[(k_1 k_2)(n_1 n_2)] \cong [k_1 n_1] \times [k_2 n_2]$, and set $(A_1 \otimes A_2)_{(i_1, i_2), (j_1, j_2)} = (A_{1, i_1, j_1}, A_{2, i_2, j_2})$. Each row is a product of bijections, each column frequency factors as $k_1 k_2$, and bivariate frequencies factor as
+\begin{equation*}
+N_{A_1 \otimes A_2}\bigl((j_1, j_2), (j'_1, j'_2); (p_1, p_2), (q_1, q_2)\bigr) = N_{A_1}(j_1, j'_1; p_1, q_1) \, N_{A_2}(j_2, j'_2; p_2, q_2).
+\end{equation*}
+
+Note that even on a repeated column $c = c'$, $N_B(c, c; x, y)$ equals $k$ if $x = y$ and $0$ if $x \neq y$, which is automatically symmetric in $(x, y)$. Thus both factors are symmetric in $(p_1, q_1)$ and $(p_2, q_2)$ respectively, verifying (1.2). If $A_1$ and $A_2$ are row-injective and $n_1, n_2 \ge 1$ (so both $[n_1]$ and $[n_2]$ are nonempty), equality of product rows $(i_1, i_2)$ and $(i'_1, i'_2)$ evaluated at $(j_1, 0)$ and $(0, j_2)$ yields $i_1 = i'_1$ and $i_2 = i'_2$.
+
+(5) Let $A \in \mathrm{URS}(n, k)$, and let $A'_{i, j} = A_i^{-1}(j)$. Each $A'_i$ is bijective with $A_i(A'_{i, j}) = j$. Moreover, $A'_{i, p} = j_1$ and $A'_{i, q} = j_2$ if and only if $A_{i, j_1} = p$ and $A_{i, j_2} = q$, so $N_{A'}(p, q; j_1, j_2) = N_A(j_1, j_2; p, q)$. For $p \neq q$: if $j_1 \neq j_2$, then $N_A(j_1, j_2; p, q) = N_A(j_2, j_1; q, p) = N_A(j_2, j_1; p, q)$, giving $N_{A'}(p, q; j_1, j_2) = N_{A'}(p, q; j_2, j_1)$; if $j_1 = j_2$, both sides vanish. Column equireplication of $A'$ holds because $A'_{i, p} = j \iff A_{i, j} = p$ has count $k$, so $A' \in \mathrm{URS}(n, k)$. For the strength-$2$ PSCA property, given $p \neq q$ (which requires $n \ge 2$; for $n \le 1$ the condition is vacuous with $\lambda = 0$),
+\begin{equation*}
+\bigl|\{i : A'_{i, p} < A'_{i, q}\}\bigr| = \sum_{j_1 < j_2} N_A(j_1, j_2; p, q) = \sum_{j_1 < j_2} N_A(j_1, j_2; q, p) = \bigl|\{i : A'_{i, q} < A'_{i, p}\}\bigr|.
+\end{equation*}
+
+Since their sum is $k n$, we have $2|\{i : A'_{i, p} < A'_{i, q}\}| = k n$, so $|\{i : A_i^{-1}(p) < A_i^{-1}(q)\}| = k n / 2$ is independent of the ordered pair $(p, q)$.
+
+(6) For $k = 2$ and $n \ge 1$, identify $[n] \cong \mathbb{Z}/n\mathbb{Z}$ and build the $2n$ affine rows $x \mapsto a + x$ and $x \mapsto a - x$ ($a \in \mathbb{Z}/n\mathbb{Z}$). Each row is bijective, each column frequency is $1 + 1 = 2$, and for $j_1 \neq j_2$ and $p, q$, the condition $a + j_1 = p, a + j_2 = q$ holds if and only if $p - q = j_1 - j_2$ (1 solution) while $a - j_1 = p, a - j_2 = q$ holds if and only if $p - q = -(j_1 - j_2)$ (1 solution); swapping $(p, q)$ negates $p - q$ and swaps the two solution counts, preserving their sum. This constructs $\mathrm{URS}(n, 2)$; vertical stacking (part (3)) gives $\mathrm{URS}(n, 2t)$ for every $t \ge 0$.
+\end{proof}
+
+\subsection{Quad-balanced factorizations, hyperfactorizations, and recursive closure}
+
+The key engine for our quasipolynomial bounds is the following combinatorial abstraction of $1$-factorizations with symmetric $4$-vertex pair statistics.
+
+\begin{definition}\textnormal{(\leandecl{IsQBF}, \texttt{L126}; \leandecl{IsHyperfactorization}, \texttt{L137}).}
+For $n \ge 2$ and $r \ge 0$, a family $M : [r(n - 1)] \to S_n$ is a \emph{quad-balanced $r$-factorization} of order $n$, written $M \in \mathrm{QBF}(n, r)$, if:
+\begin{enumerate}
+\item \emph{(Fixed-point-free involutions / perfect matchings.)} $M_i(x) \neq x$ and $M_i(M_i(x)) = x$ for all $i \in [r(n - 1)]$ and $x \in [n]$.
+\item \emph{($r$-regular edge cover.)} For all distinct $x \neq y$ in $[n]$, $|\{i : M_i(x) = y\}| = r$.
+\item \emph{(Quad balance.)} For every $4$-tuple of pairwise distinct vertices $(u, v, w, z)$ in $[n]$,
+\begin{equation}
+\bigl|\{i : M_i(u) = v \text{ and } M_i(w) = z\}\bigr| = \bigl|\{i : M_i(u) = w \text{ and } M_i(v) = z\}\bigr|. \tag{2.1}
+\end{equation}
+\end{enumerate}
+\end{definition}
+
+Note that because each $M_i$ is an involution, (2.1) says precisely that on every $4$-element subset $Q = \{u, v, w, z\} \subseteq [n]$, all three perfect matchings $\{uv, wz\}$, $\{uw, vz\}$, and $\{uz, vw\}$ of $Q$ appear in the \emph{same} number of factors $M_i$. By comparison, a \emph{$c$-hyperfactorization} of $K_n$ (for even $n \ge 4$; Cameron \cite{r5}, Boros, Jungnickel, and Vanstone \cite{r3}, and \cite[Definition~6, p.~8]{r9}) is a family $M : [c(n - 3)(n - 1)] \to S_n$ of fixed-point-free involutions in which every pair of disjoint edges $\{u, v\}, \{w, z\}$ is contained in \emph{uniformly} $c$ factors, independent of $Q$.
+
+\begin{theorem}\textnormal{(Identity-stacking equivalence, strict separation from hyperfactorizations, and closure of $\mathrm{QBF}$; \leandecl{isQBF\_\allowbreak{}iff\_\allowbreak{}idStacked\_\allowbreak{}and\_\allowbreak{}closure} (\texttt{L1487})).}
+\begin{enumerate}
+\item \emph{(Identity-stacking equivalence.)} For $n \ge 2$, $r \ge 0$, and any family $M : [r(n - 1)] \to S_n$ of fixed-point-free involutions, $M \in \mathrm{QBF}(n, r)$ if and only if the $(r n) \times n$ array $A$ formed by stacking $r$ copies of $\mathrm{id}_{[n]}$ above the $r(n - 1)$ rows $M_t$ lies in $\mathrm{URS}(n, r)$.
+\item \emph{(Base case.)} $\mathrm{QBF}(2, 1)$ contains the unique transposition $(0\;1)$, which is injective.
+\item \emph{(Direct product.)} If $n_1, n_2 \ge 2$, $\mathrm{QBF}(n_1, r_1) \neq \emptyset$, and $\mathrm{QBF}(n_2, r_2) \neq \emptyset$, then $\mathrm{QBF}(n_1 n_2, r_1 r_2) \neq \emptyset$.
+\item \emph{(Free doubling.)} If $n \ge 2$ and $\mathrm{QBF}(n, r) \neq \emptyset$, then $\mathrm{QBF}(2n, r) \neq \emptyset$.
+\item \emph{(Injectivity-preserving $(m \mapsto m + 2)$ augmentation.)} If $m \ge 2$ and $M \in \mathrm{QBF}(m, r)$, then there exists $M' \in \mathrm{QBF}(m + 2, (m - 1) r)$, and $M'$ is injective whenever $M$ is injective.
+\item \emph{(Hyperfactorization reduction and strict separation.)} For every even $n \ge 4$ and $c \ge 0$, every $c$-hyperfactorization of $K_n$ lies in $\mathrm{QBF}(n, c(n - 3))$. Conversely, for every $s \ge 1$, $\mathrm{QBF}(6 \cdot 2^s, 3) \neq \emptyset$, whereas every nonempty $c$-hyperfactorization ($c \ge 1$) of order $n = 6 \cdot 2^s$ has index $c(n - 3) \ge n - 3 > 3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Fix distinct columns $j_1 \neq j_2$ and symbols $p, q \in [n]$ in the stacked array $A$. The $r$ identity rows contribute $r$ to $N_A(j_1, j_2; p, q)$ if $(p, q) = (j_1, j_2)$ and $0$ otherwise; the remaining rows contribute $c_M(j_1, j_2; p, q) = |\{t : M_t(j_1) = p, M_t(j_2) = q\}|$. Since each $M_t$ is a fixed-point-free involution:
+\begin{itemize}
+\item If $p = q$, or $p = j_1$, or $q = j_2$, then $c_M(j_1, j_2; p, q) = 0$.
+\item If $(p, q) = (j_2, j_1)$, then $M_t(j_1) = j_2$ implies $M_t(j_2) = j_1$, whence $c_M(j_1, j_2; j_2, j_1) = |\{t : M_t(j_1) = j_2\}|$. Consequently, the entry $N_A(j_1, j_2; j_1, j_2) = r$ agrees with $N_A(j_1, j_2; j_2, j_1) = c_M(j_1, j_2; j_2, j_1)$ if and only if $|\{t : M_t(j_1) = j_2\}| = r$ (property 2 of Definition~2.2).
+\item If $p = j_2$ and $q \notin \{j_1, j_2\}$, then $M_t(j_1) = j_2$ forces $M_t(j_2) = j_1 \neq q$, giving $N_A(j_1, j_2; j_2, q) = 0$, and symmetrically $N_A(j_1, j_2; q, j_2) = 0$. The same argument yields $N_A(j_1, j_2; j_1, q) = N_A(j_1, j_2; q, j_1) = 0$ whenever $q \notin \{j_1, j_2\}$.
+\item In the sole remaining case, $j_1, j_2, p, q$ are all pairwise distinct, and $N_A(j_1, j_2; p, q) = N_A(j_1, j_2; q, p)$ becomes $|\{t : M_t(j_1) = p, M_t(j_2) = q\}| = |\{t : M_t(j_1) = q, M_t(j_2) = p\}|$, which is (2.1) for $(j_1, p, q, j_2)$.
+\end{itemize}
+
+Applying Theorem~2.1(1) proves the equivalence.
+
+(2) On $[2]$, the single permutation $\tau(x) = 1 - x$ is fixed-point-free, involutive, covers $\{0, 1\}$ once, and vacuously satisfies (2.1) since $|[2]| < 4$.
+
+(3) and (4) Given $M_1 \in \mathrm{QBF}(n_1, r_1)$ and $M_2 \in \mathrm{QBF}(n_2, r_2)$, form the identity-stacked arrays $A_1 \in \mathrm{URS}(n_1, r_1)$ and $A_2 \in \mathrm{URS}(n_2, r_2)$ by (1). Their Kronecker product $A_1 \otimes A_2 \in \mathrm{URS}(n_1 n_2, r_1 r_2)$ (Theorem~2.1(4)) consists of:
+\begin{itemize}
+\item $r_1 r_2$ rows $\mathrm{id}_{[n_1]} \times \mathrm{id}_{[n_2]} = \mathrm{id}_{[n_1 n_2]}$;
+\item $r_1 \cdot r_2(n_2 - 1)$ rows $\mathrm{id}_{[n_1]} \times M_{2, t_2}$;
+\item $r_1(n_1 - 1) \cdot r_2$ rows $M_{1, t_1} \times \mathrm{id}_{[n_2]}$;
+\item $r_1(n_1 - 1) \cdot r_2(n_2 - 1)$ rows $M_{1, t_1} \times M_{2, t_2}$.
+\end{itemize}
+
+Every row in the last three classes is an involution (product of involutions/identities) and fixed-point-free (at least one coordinate moves every point), and their total count is $r_1 r_2(n_1 n_2 - 1)$. By (1), they form a $\mathrm{QBF}(n_1 n_2, r_1 r_2)$. Specializing to $(n_1, r_1) = (2, 1)$ from (2) gives (4).
+
+(5) \emph{(Augmentation, adapting \cite[Theorem~2.1, pp.~10--11]{r3} to $\mathrm{QBF}$ with injectivity preservation.)} Let $M \in \mathrm{QBF}(m, r)$ with $m \ge 2$; note $m$ must be even (when $r \ge 1$; for $r = 0$ the statement is vacuous). Adjoin two new vertices $\infty_0, \infty_1$ to form $V = [m] \sqcup \{\infty_0, \infty_1\}$ of size $m + 2$. For each factor $f = M_i$ ($i \in [r(m - 1)]$) and each parameter $s \in \{\mathrm{none}\} \cup \{\mathrm{some}(x) : x \in [m]\}$ (there are $m + 1 = (m + 2) - 1$ choices of $s$), define $\widehat{f}_s \in S_V$ by:
+\begin{itemize}
+\item If $s = \mathrm{none}$: $\widehat{f}_{\mathrm{none}}|_{[m]} = f$ and $\widehat{f}_{\mathrm{none}}(\infty_0) = \infty_1$, $\widehat{f}_{\mathrm{none}}(\infty_1) = \infty_0$.
+\item If $s = \mathrm{some}(x)$ with $x \in [m]$: break the single edge $\{x, f(x)\}$ of $f$ and cross-connect it to $\{\infty_0, \infty_1\}$ via
+\begin{equation}
+\widehat{f}_{\mathrm{some}(x)}(x) = \infty_0, \quad \widehat{f}_{\mathrm{some}(x)}(f(x)) = \infty_1, \quad \widehat{f}_{\mathrm{some}(x)}(u) = f(u) \text{ for } u \in [m] \setminus \{x, f(x)\}, \tag{2.2}
+\end{equation}
+\end{itemize}
+
+extended involutively by $\widehat{f}_{\mathrm{some}(x)}(\infty_0) = x$ and $\widehat{f}_{\mathrm{some}(x)}(\infty_1) = f(x)$. Since $f(x) \neq x$ and $f^2 = \mathrm{id}$, every $\widehat{f}_s$ is a fixed-point-free involution on $V$. The total number of pairs $(i, s)$ is $r(m - 1)(m + 1) = ((m - 1) r)((m + 2) - 1)$.
+
+\emph{Edge regularity (degree $r' = (m - 1) r$).}
+\begin{itemize}
+\item For $\{\infty_0, \infty_1\}$: covered if and only if $s = \mathrm{none}$, giving $r(m - 1) = r'$ factors.
+\item For $\{x, \infty_0\}$ ($x \in [m]$): covered if and only if $s = \mathrm{some}(x)$, giving $r(m - 1) = r'$ factors.
+\item For $\{y, \infty_1\}$ ($y \in [m]$): covered if and only if $s = \mathrm{some}(x)$ with $f(x) = y$, i.e., $x = f(y)$ (unique for each $i$), giving $r(m - 1) = r'$ factors.
+\item For $\{u, v\} \subseteq [m]$ with $u \neq v$: covered if and only if $M_i(u) = v$ ($r$ choices of $i$) and $s \notin \{\mathrm{some}(u), \mathrm{some}(v)\}$ ($(m + 1) - 2 = m - 1$ choices of $s$, since $u \neq v$), giving $r(m - 1) = r'$ factors.
+\end{itemize}
+
+\emph{Quad balance.} Let $Q \subseteq V$ have size $4$ (so all three cases below need only the pairs in $Q$):
+\begin{itemize}
+\item \emph{Case A: $Q = \{u, v, \infty_0, \infty_1\}$ with $u, v \in [m]$ distinct.}
+\begin{itemize}
+\item $\{uv, \infty_0 \infty_1\}$ occurs if and only if $M_i(u) = v$ and $s = \mathrm{none}$: count $r$.
+\item $\{u \infty_0, v \infty_1\}$ occurs if and only if $s = \mathrm{some}(u)$ and $M_i(u) = v$: count $r$.
+\item $\{u \infty_1, v \infty_0\}$ occurs if and only if $s = \mathrm{some}(v)$ and $M_i(v) = u$ (equivalently $M_i(u) = v$): count $r$.
+\end{itemize}
+\end{itemize}
+
+All three counts equal $r$.
+\begin{itemize}
+\item \emph{Case B: $Q = \{u, v, w, \infty_b\}$ with $u, v, w \in [m]$ pairwise distinct and $b \in \{0, 1\}$.} For $b = 0$, $\{u v, w \infty_0\}$ occurs if and only if $M_i(u) = v$ and $s = \mathrm{some}(w)$ (since $w \notin \{u, v\}$, breaking $\{w, M_i(w)\}$ cannot touch $\{u, v\}$ because $M_i(w) \in \{u, v\}$ would force $w \in \{v, u\}$): count $r$. For $b = 1$, $\{u v, w \infty_1\}$ occurs if and only if $M_i(u) = v$ and $s = \mathrm{some}(M_i(w))$ (again $M_i(w) \notin \{u, v\}$): count $r$. Both counts are independent of the partition of $\{u, v, w\}$, hence all three matchings of $Q$ appear $r$ times.
+\item \emph{Case C: $Q = \{u, v, w, z\} \subseteq [m]$ pairwise distinct.} The pair $\{u v, w z\}$ occurs in $\widehat{(M_i)}_s$ if and only if $M_i(u) = v$, $M_i(w) = z$, and $s \notin \{\mathrm{some}(u), \mathrm{some}(v), \mathrm{some}(w), \mathrm{some}(z)\}$, which multiplies $|\{i : M_i(u) = v, M_i(w) = z\}|$ by the constant factor $(m + 1) - 4 = m - 3$ (valid since $m \ge 4$ whenever $|Q| = 4$). Since $M$ is quad-balanced, all three matchings of $Q$ retain equal counts.
+\end{itemize}
+
+\emph{Injectivity preservation.} Suppose $M$ is injective and $\widehat{(M_i)}_s = \widehat{(M_j)}_t$. Evaluating at $\infty_0$ distinguishes $s = \mathrm{none}$ ($\infty_0 \mapsto \infty_1$) from $s = \mathrm{some}(x)$ ($\infty_0 \mapsto x \in [m]$), so $s = t$. If $s = \mathrm{none}$, restricting to $[m]$ gives $M_i = M_j$. If $s = \mathrm{some}(x)$, evaluating at $\infty_1$ gives $M_i(x) = M_j(x)$ (and hence $M_i(M_i(x)) = x = M_j(M_j(x))$), while for every $u \in [m] \setminus \{x, M_i(x)\}$, $M_i(u) = \widehat{(M_i)}_s(u) = \widehat{(M_j)}_s(u) = M_j(u)$; thus $M_i = M_j$, so $i = j$.
+
+(6) If $M$ is a $c$-hyperfactorization of order $n \ge 4$ (even), condition (2.1) holds immediately with common value $c$, and for any distinct $x \neq y$ in $[n]$, double-counting pairs $(i, \{w, z\})$ with $M_i(x) = y$, $M_i(w) = z$, and $\{w, z\} \subseteq [n] \setminus \{x, y\}$ gives $((n - 2)/2) \cdot |\{i : M_i(x) = y\}| = \binom{n - 2}{2} c = ((n - 2)/2)(n - 3) c$; dividing by $(n - 2)/2 \ge 1$ yields $|\{i : M_i(x) = y\}| = c(n - 3)$, so $M \in \mathrm{QBF}(n, c(n - 3))$. Finally, starting from $\mathrm{QBF}(2, 1)$ (part (2)), doubling (part (4)) gives $\mathrm{QBF}(4, 1)$, augmentation (part (5), $m = 4$) gives $\mathrm{QBF}(6, 3)$, and $s$ further doublings give $\mathrm{QBF}(6 \cdot 2^s, 3)$, whereas for every $s \ge 1$ and $c \ge 1$, $3 < 9 \le 6 \cdot 2^s - 3 \le c(6 \cdot 2^s - 3)$.
+\end{proof}
+
+\section{Quasipolynomial, Multiplicative, Exponential, and Projective Bounds}
+
+\subsection{The binary and multiplicative \texorpdfstring{$\mathrm{QBF}$}{QBF} bounds and resolution of the \texorpdfstring{$C^n$}{Cn} problem}
+
+For $n \in \mathbb{N}$, define the binary popcount $s_2(n)$ (\leandecl{binaryWeight} (\texttt{L146})) by $s_2(0) = 0$ and $s_2(n) = (n \bmod 2) + s_2(\lfloor n / 2 \rfloor)$. On even integers $n \ge 2$, define the \emph{binary $\mathrm{QBF}$ bound} $R_{\mathrm{bin}}(n)$ (\leandecl{qbfBinBound} (\texttt{L152})) recursively by $R_{\mathrm{bin}}(2) = 1$ and, for every $m \ge 1$,
+\begin{equation}
+R_{\mathrm{bin}}(4m) = R_{\mathrm{bin}}(2m), \qquad R_{\mathrm{bin}}(4m + 2) = (4m - 1) \, R_{\mathrm{bin}}(2m). \tag{3.1}
+\end{equation}
+
+To incorporate direct-product closure (Theorem~2.3(3)) alongside (3.1), define the \emph{multiplicative $\mathrm{QBF}$ bound} $R_{\mathrm{mul}}(n)$ (\leandecl{qbfMulBound} (\texttt{L162})) on even $n \ge 2$ recursively by $R_{\mathrm{mul}}(2) = 1$ and
+\begin{equation}
+R_{\mathrm{mul}}(n) = \min\Bigl(\mathrm{step}(n), \; \min\bigl\{R_{\mathrm{mul}}(d) \, R_{\mathrm{mul}}(n / d) : 2 \le d < n, \; d \mid n, \; d \text{ and } n / d \text{ both even}\bigr\}\Bigr), \tag{3.2}
+\end{equation}
+
+where $\mathrm{step}(4m) = R_{\mathrm{mul}}(2m)$ and $\mathrm{step}(4m + 2) = (4m - 1) R_{\mathrm{mul}}(2m)$. Thus for instance $60 = 6 \cdot 10$ gives $R_{\mathrm{mul}}(60) \le R_{\mathrm{mul}}(6) R_{\mathrm{mul}}(10) = 3 \cdot 7 = 21$ (whereas $R_{\mathrm{bin}}(60) = R_{\mathrm{bin}}(30) = 27 \cdot 33 = 891$), and $62 = 60 + 2$ gives $R_{\mathrm{mul}}(62) \le 59 \cdot R_{\mathrm{mul}}(60) \le 59 \cdot 21 = 1239$ (whereas $R_{\mathrm{bin}}(62) = 59 \cdot 891 = 52569$).
+
+\begin{theorem}\textnormal{(Quasipolynomial, popcount, two-bit, and multiplicative bounds on $k_{\mathrm{URS}}(n)$; \leandecl{minOddURS\_\allowbreak{}quasipolynomial\_\allowbreak{}and\_\allowbreak{}popcount\_\allowbreak{}bounds} (\texttt{L2049})).}
+\begin{enumerate}
+\item \emph{(Recursion.)} $R_{\mathrm{bin}}(2) = 1$, $R_{\mathrm{bin}}(4m) = R_{\mathrm{bin}}(2m)$, and $R_{\mathrm{bin}}(4m + 2) = (4m - 1) R_{\mathrm{bin}}(2m)$ for all $m \ge 1$.
+\item \emph{(Universal inequalities.)} For every even $n \ge 2$, the quantities $k_{\mathrm{URS}}(n)$, $R_{\mathrm{mul}}(n)$, and $R_{\mathrm{bin}}(n)$ are all odd positive integers, $\mathrm{URS}(n, k_{\mathrm{URS}}(n)) \neq \emptyset$, for every odd $k$ one has $\mathrm{URS}(n, k) \neq \emptyset \iff k_{\mathrm{URS}}(n) \le k$, and
+\begin{equation}
+1 \le k_{\mathrm{URS}}(n) \le R_{\mathrm{mul}}(n) \le R_{\mathrm{bin}}(n) \le 2^{\binom{\lfloor \log_2 n \rfloor + 2}{2} - 3}, \qquad R_{\mathrm{bin}}(n) < 2^{n/2}, \tag{3.3}
+\end{equation}
+\end{enumerate}
+
+with the binary-weight refinement
+\begin{equation}
+R_{\mathrm{bin}}(n) \le (n - 3)^{s_2(n) - 1} \qquad \text{for every even } n \ge 4. \tag{3.4}
+\end{equation}
+\begin{enumerate}
+\item \emph{(Exact two-bit formula.)} For all integers $1 \le b < a$,
+\begin{equation}
+R_{\mathrm{bin}}(2^a + 2^b) = 2^{a - b + 1} - 1 \qquad \text{and} \qquad k_{\mathrm{URS}}(2^a + 2^b) \le 2^{a - b + 1} - 1. \tag{3.5}
+\end{equation}
+\item \emph{(Multiplicative gain over the binary recursion.)} For every $s \ge 0$, $k_{\mathrm{URS}}(60 \cdot 2^s) \le R_{\mathrm{mul}}(60 \cdot 2^s) \le 21$ whereas $R_{\mathrm{bin}}(60 \cdot 2^s) = 891$, and $k_{\mathrm{URS}}(62 \cdot 2^s) \le R_{\mathrm{mul}}(62 \cdot 2^s) \le 1239$ whereas $R_{\mathrm{bin}}(62 \cdot 2^s) = 52569$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) follows directly from the definition of \texttt{qbfBinBound}.
+
+(2) \emph{Oddness and $\mathrm{QBF}$ realization.} By strong induction on even $n \ge 2$, we prove simultaneously that $R_{\mathrm{bin}}(n)$ and $R_{\mathrm{mul}}(n)$ are odd, $R_{\mathrm{mul}}(n) \le R_{\mathrm{bin}}(n)$, and $\mathrm{QBF}(n, R_{\mathrm{mul}}(n)) \neq \emptyset$ (and $\mathrm{QBF}(n, R_{\mathrm{bin}}(n)) \neq \emptyset$). The base $n = 2$ has $R_{\mathrm{mul}}(2) = R_{\mathrm{bin}}(2) = 1$ (odd) and $\mathrm{QBF}(2, 1) \neq \emptyset$ by Theorem~2.3(2). For $n = 4m$ ($m \ge 1$), the step candidate $R_{\mathrm{mul}}(2m)$ is odd and realizes $\mathrm{QBF}(4m, R_{\mathrm{mul}}(2m))$ by free doubling (Theorem~2.3(4)), and $R_{\mathrm{mul}}(2m) \le R_{\mathrm{bin}}(2m) = R_{\mathrm{bin}}(4m)$. For $n = 4m + 2$ ($m \ge 1$), first doubling $\mathrm{QBF}(2m, r)$ gives $\mathrm{QBF}(4m, r)$ with $4m \ge 4$, and then Theorem~2.3(5) gives $\mathrm{QBF}(4m + 2, (4m - 1) r)$; since $4m - 1$ and $R_{\mathrm{mul}}(2m)$ are odd, $(4m - 1) R_{\mathrm{mul}}(2m)$ is odd and $\le (4m - 1) R_{\mathrm{bin}}(2m) = R_{\mathrm{bin}}(4m + 2)$. Every product candidate $R_{\mathrm{mul}}(d) R_{\mathrm{mul}}(n / d)$ with $d$ and $n / d$ both even and in $[2, n - 1]$ is a product of two odd numbers (hence odd) and realizes $\mathrm{QBF}(n, R_{\mathrm{mul}}(d) R_{\mathrm{mul}}(n / d))$ by Theorem~2.3(3); taking the minimum in (3.2) preserves oddness, $\mathrm{QBF}$-realizability, and $\le R_{\mathrm{bin}}(n)$. By Theorem~2.3(1), $\mathrm{URS}(n, R_{\mathrm{mul}}(n)) \neq \emptyset$. Thus the set of odd $k$ with $\mathrm{URS}(n, k) \neq \emptyset$ is nonempty, so its minimum $k_{\mathrm{URS}}(n)$ is odd, satisfies $1 \le k_{\mathrm{URS}}(n) \le R_{\mathrm{mul}}(n)$, attains $\mathrm{URS}(n, k_{\mathrm{URS}}(n)) \neq \emptyset$, and for every odd $k \ge k_{\mathrm{URS}}(n)$, writing $k = k_{\mathrm{URS}}(n) + 2t$ (even $2t$) and stacking with $\mathrm{URS}(n, 2t)$ (Theorem~2.1(3), (6)) gives $\mathrm{URS}(n, k) \neq \emptyset$.
+
+\emph{Quasipolynomial bound.} Write $L(n) = \lfloor \log_2 n \rfloor$ and $e(L) = \binom{L + 2}{2} - 3$. For $n = 2$, $L(2) = 1$, $e(1) = 0$, and $R_{\mathrm{bin}}(2) = 1 = 2^0$. For $n = 4m$ ($m \ge 1$), $L(4m) = L(2m) + 1 > L(2m)$ so $R_{\mathrm{bin}}(4m) = R_{\mathrm{bin}}(2m) \le 2^{e(L(2m))} \le 2^{e(L(4m))}$. For $n = 4m + 2$ ($m \ge 1$), $L = L(4m + 2) = L(2m) + 1 \ge 2$, and $4m - 1 < 4m + 2 < 2^{L + 1}$, so $4m - 1 \le 2^{L + 1}$ and $e(L - 1) + (L + 1) = \binom{L + 1}{2} - 3 + (L + 1) = \binom{L + 2}{2} - 3 = e(L)$, yielding
+\begin{equation*}
+R_{\mathrm{bin}}(4m + 2) = (4m - 1) R_{\mathrm{bin}}(2m) \le 2^{L + 1} \cdot 2^{e(L - 1)} = 2^{e(L)}.
+\end{equation*}
+
+\emph{Uniform exponential bound $R_{\mathrm{bin}}(n) < 2^{n/2}$.} By strong induction on even $n \ge 2$: for $n = 2$, $1 < 2^1$; for $n = 4$, $1 < 2^2$; for $n = 6$, $3 < 2^3 = 8$; for $n = 4m$ ($m \ge 1$), $R_{\mathrm{bin}}(4m) = R_{\mathrm{bin}}(2m) < 2^m < 2^{2m}$; and for $n = 4m + 2$ with $m \ge 2$, the elementary bound $4m - 1 \le 2^{m + 1}$ (checked for $m = 2, 3$ as $7 \le 8, 11 \le 16$, and inductively since $2^{m + 2} = 2 \cdot 2^{m + 1} \ge 8m - 2 > 4(m + 1) - 1$) together with $R_{\mathrm{bin}}(2m) < 2^m$ gives $R_{\mathrm{bin}}(4m + 2) < 2^{m + 1} \cdot 2^m = 2^{2m + 1} = 2^{n/2}$.
+
+\emph{Binary-weight bound (3.4).} For even $n \ge 4$, note $s_2(n) \ge 1$. If $n = 4$, $R_{\mathrm{bin}}(4) = 1 = 1^0$. If $n = 4m$ with $m \ge 2$, $s_2(4m) = s_2(2m) \ge 1$ and $R_{\mathrm{bin}}(4m) = R_{\mathrm{bin}}(2m) \le (2m - 3)^{s_2(2m) - 1} \le (4m - 3)^{s_2(4m) - 1}$. If $n = 4m + 2$: when $m = 1$ ($n = 6$), $s_2(6) = 2$ and $R_{\mathrm{bin}}(6) = 3 = (6 - 3)^1$; when $m \ge 2$, $s_2(4m + 2) = s_2(2m) + 1$ and both $4m - 1$ and $2m - 3$ are $\le 4m - 1 = n - 3$, so $R_{\mathrm{bin}}(4m + 2) = (4m - 1) R_{\mathrm{bin}}(2m) \le (n - 3) \cdot (n - 3)^{s_2(2m) - 1} = (n - 3)^{s_2(n) - 1}$.
+
+(3) Write $2^a + 2^b = 2^{b - 1}(2^{a - b + 1} + 2)$. Applying $R_{\mathrm{bin}}(4m) = R_{\mathrm{bin}}(2m)$ a total of $b - 1$ times yields $R_{\mathrm{bin}}(2^a + 2^b) = R_{\mathrm{bin}}(4 \cdot 2^{a - b - 1} + 2) = (2^{a - b + 1} - 1) R_{\mathrm{bin}}(2^{a - b}) = 2^{a - b + 1} - 1$, since $R_{\mathrm{bin}}(2^t) = 1$ for all $t \ge 1$.
+
+(4) Free doubling yields $R_{\mathrm{bin}}(60 \cdot 2^s) = R_{\mathrm{bin}}(60) = R_{\mathrm{bin}}(30) = 27 R_{\mathrm{bin}}(14) = 27 \cdot 11 R_{\mathrm{bin}}(6) = 27 \cdot 11 \cdot 3 = 891$ and $R_{\mathrm{bin}}(62 \cdot 2^s) = R_{\mathrm{bin}}(62) = 59 \cdot 891 = 52569$, while $R_{\mathrm{bin}}(10) = 7 R_{\mathrm{bin}}(4) = 7$ so $R_{\mathrm{mul}}(60) \le R_{\mathrm{mul}}(6) R_{\mathrm{mul}}(10) \le 3 \cdot 7 = 21$, $R_{\mathrm{mul}}(60 \cdot 2^s) \le R_{\mathrm{mul}}(60) \le 21$, and $R_{\mathrm{mul}}(62 \cdot 2^s) \le R_{\mathrm{mul}}(62) \le 59 \cdot R_{\mathrm{mul}}(60) \le 1239$.
+\end{proof}
+
+\begin{theorem}\textnormal{(Subexponential growth and stretched-exponential limit; see \leandecl{minOddURS\_\allowbreak{}subexponential\_\allowbreak{}and\_\allowbreak{}stretched\_\allowbreak{}limit} (\texttt{L2190})).}
+\begin{enumerate}
+\item For every real constant $C > 1$, there exists $N_0 \in \mathbb{N}$ such that $k_{\mathrm{URS}}(n) \le C^n$ for every even $n \ge N_0$.
+\item For every real $\varepsilon > 0$,
+\begin{equation}
+\lim_{m \to \infty} \frac{\log k_{\mathrm{URS}}\bigl(2(m + 1)\bigr)}{\bigl(2(m + 1)\bigr)^\varepsilon} = 0. \tag{3.6}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For any even $n \ge 2$ with $L = \lfloor \log_2 n \rfloor$, we have $2^L \le n$, so $L \log 2 \le \log n$, and Theorem~3.1(2) gives $0 \le \log k_{\mathrm{URS}}(n) \le \bigl(\binom{L + 2}{2} - 3\bigr) \log 2 \le \frac{\log 2}{2} (L + 2)^2$. Given any $\delta > 0$, applying $e^x \ge 1 + x$ to $x = \delta L \log 2 > 0$ gives $n^\delta \ge 2^{\delta L} = e^{\delta L \log 2} > \delta L \log 2$, so $L \le n^\delta / (\delta \log 2)$ and $L + 2 \le ((\delta \log 2)^{-1} + 2) n^\delta$. Choosing $\delta = \varepsilon / 3$ gives, for every $n = 2(m + 1) \ge 2$,
+\begin{equation*}
+0 \le \frac{\log k_{\mathrm{URS}}(n)}{n^\varepsilon} \le \frac{\log 2}{2} \Bigl(\frac{3}{\varepsilon \log 2} + 2\Bigr)^2 n^{-\varepsilon / 3} \longrightarrow 0 \qquad (m \to \infty),
+\end{equation*}
+
+proving (2) by the squeeze theorem. Setting $\varepsilon = 1$ in (2), since $\log C > 0$ for $C > 1$, there exists $N_0 \ge 2$ such that $\log k_{\mathrm{URS}}(n) / n \le \log C$ for all even $n \ge N_0$; multiplying by $n$ and exponentiating gives $k_{\mathrm{URS}}(n) \le C^n$.
+\end{proof}
+
+\begin{theorem}\textnormal{(Uniform exponential upper bound for all even $n \ge 2$; \leandecl{kurs\_\allowbreak{}uniform\_\allowbreak{}exponential\_\allowbreak{}bound} (\texttt{L2240})).}
+\emph{There exists an explicit real constant $C > 1$ (specifically $C = \sqrt{2} = 2^{1/2}$) such that for every even integer $n \ge 2$, $k_{\mathrm{URS}}(n)$ is odd, $\mathrm{URS}(n, k_{\mathrm{URS}}(n)) \neq \emptyset$, and $k_{\mathrm{URS}}(n) \le C^n$.}
+\end{theorem}
+
+\begin{proof}
+Take $C = 2^{1/2} > 1$. For every even $n = 2m \ge 2$, Theorem~3.1(2) ensures that $k_{\mathrm{URS}}(n)$ is odd, $\mathrm{URS}(n, k_{\mathrm{URS}}(n)) \neq \emptyset$, and $k_{\mathrm{URS}}(n) \le R_{\mathrm{bin}}(n) < 2^m = (2^{1/2})^{2m} = C^n$.
+\end{proof}
+
+\subsection{Projective quadratic bounds via \texorpdfstring{$\mathrm{PSL}_2(\mathbb{F}_q)$}{PSL2(Fq)} for \texorpdfstring{$q \equiv 3 \pmod{4}$}{q = 3 (mod 4)}}
+
+Recall (see \cite[Section~2]{r9} and \leandecl{IsGenerouslyTransitive} (\texttt{L173})) that a permutation subgroup $G \le S_n$ is \emph{generously transitive} if it acts transitively on $[n]$ and for every pair of distinct points $x \neq y$ in $[n]$ there exists $g \in G$ with $g(x) = y$ and $g(y) = x$. Whenever $n \ge 2$ and $G \le S_n$ is generously transitive of order $|G| = k n$, enumerating the elements of $G$ as rows forms a $\mathrm{SimpleURS}(n, k)$: for each $j, p$, the coset $\{g \in G : g(j) = p\}$ is a translate of the stabilizer $G_j$ so has size $|G| / n = k$, and for $j_1 \neq j_2$ and $p \neq q$, choosing $h \in G$ swapping $j_1 \leftrightarrow j_2$ and $s \in G$ swapping $p \leftrightarrow q$, the map $g \mapsto s g h$ (or simply $g \mapsto g h$ after observing $N(j_1, j_2; p, q) = N(j_2, j_1; q, p)$ and right-multiplying by $h$ which swaps columns $j_1$ and $j_2$: $(g h)(j_1) = g(j_2) = q$ and $(g h)(j_2) = g(j_1) = p$) is a bijection $\{g \in G : g(j_1) = p, g(j_2) = q\} \to \{g \in G : g(j_1) = q, g(j_2) = p\}$.
+
+\begin{theorem}\textnormal{(Projective quadratic bound for $k_{\mathrm{URS}}$ and $k_{\mathrm{URS}}^{\mathrm{simp}}$; see \leandecl{minOddURS\_\allowbreak{}projective\_\allowbreak{}quadratic\_\allowbreak{}bound} (\texttt{L2789})).}
+\begin{enumerate}
+\item For every finite field $F$ of cardinality $q = |F| \equiv 3 \pmod{4}$, the integer $k_q = q(q - 1)/2$ is odd, there exists a generously transitive subgroup $G \le S_{q + 1}$ of cardinality $k_q (q + 1) = (q + 1) q (q - 1) / 2$, and for every $s \ge 0$, $\mathrm{SimpleURS}(2^s(q + 1), k_q) \neq \emptyset$ and
+\begin{equation}
+k_{\mathrm{URS}}\bigl(2^s(q + 1)\bigr) \le k_{\mathrm{URS}}^{\mathrm{simp}}\bigl(2^s(q + 1)\bigr) \le \frac{q(q - 1)}{2}. \tag{3.7}
+\end{equation}
+\item For every $N \in \mathbb{N}$, there exists a prime $p \equiv 3 \pmod{4}$ with $p + 1 \ge N$ (so $p + 1$ is even and $\binom{p}{2}$ is odd) such that $\mathrm{SimpleURS}(p + 1, \binom{p}{2}) \neq \emptyset$ and
+\begin{equation}
+k_{\mathrm{URS}}(p + 1) \le k_{\mathrm{URS}}^{\mathrm{simp}}(p + 1) \le \binom{p}{2}. \tag{3.8}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Let $q = |F| = 4t + 3$; then $q(q - 1)/2 = (4t + 3)(2t + 1)$ is odd, and the characteristic of $F$ is odd (so $2 \neq 0$ and $-1 \neq 1$ in $F$). Let $\mathrm{SL}_2(F) = \{(a, b, c, d) \in F^4 : a d - b c = 1\}$ under $2 \times 2$ matrix multiplication. Counting $(a, b, c, d)$ gives $|\mathrm{SL}_2(F)| = q(q^2 - 1)$: there are $q^2 - 1$ nonzero first rows $(a, b)$; if $a \neq 0$, $c \in F$ is arbitrary ($q$ choices) and $d = a^{-1}(1 + b c)$ is unique; if $a = 0$ (so $b \neq 0$), $c = -b^{-1}$ is unique and $d \in F$ is arbitrary ($q$ choices).
+
+Let $\mathbb{P}^1(F) = F \sqcup \{\infty\}$ of cardinality $q + 1$, and let $\mathrm{SL}_2(F)$ act on $\mathbb{P}^1(F)$ by Mobius transformations: for $M = \begin{pmatrix} a & b \\ c & d \end{pmatrix} \in \mathrm{SL}_2(F)$,
+\begin{equation}
+M \cdot \infty = \begin{cases} \infty & \text{if } c = 0, \\ a c^{-1} & \text{if } c \neq 0, \end{cases} \qquad M \cdot x = \begin{cases} \infty & \text{if } c x + d = 0, \\ (a x + b)(c x + d)^{-1} & \text{if } c x + d \neq 0. \end{cases} \tag{3.9}
+\end{equation}
+
+A direct homogeneous-coordinate verification (identifying $x \in F$ with $[x : 1]$ and $\infty$ with $[1 : 0]$) shows $(M_1 M_2) \cdot z = M_1 \cdot (M_2 \cdot z)$ and $I \cdot z = z$, defining a homomorphism $\Phi : \mathrm{SL}_2(F) \to S_{\mathbb{P}^1(F)}$. If $M \in \ker \Phi$, then $M \cdot \infty = \infty$ gives $c = 0$, $M \cdot 0 = 0$ gives $b = 0$, $a d = 1$ gives $d = a^{-1}$, and $M \cdot 1 = 1$ gives $a^2 = 1$, so $a = d = \pm 1$; since $-1 \neq 1$, $|\ker \Phi| = 2$. Therefore the image $G_0 = \mathrm{im}(\Phi) \cong \mathrm{PSL}_2(F)$ has cardinality $|G_0| = q(q^2 - 1)/2 = k_q (q + 1)$.
+
+\emph{Generous transitivity of $G_0$.} Clearly $G_0$ is transitive on $\mathbb{P}^1(F)$: $S = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix} \in \mathrm{SL}_2(F)$ exchanges $0$ and $\infty$, and the translations $T_x = \begin{pmatrix} 1 & x \\ 0 & 1 \end{pmatrix} \in \mathrm{SL}_2(F)$ carry $0$ to every $x \in F$ while fixing $\infty$. We exhibit an explicit element of $\mathrm{SL}_2(F)$ interchanging every pair of distinct points $\{z_1, z_2\} \subseteq \mathbb{P}^1(F)$:
+\begin{itemize}
+\item For $\{x, \infty\}$ ($x \in F$): $M = T_x S T_{-x} = \begin{pmatrix} x & -(1 + x^2) \\ 1 & -x \end{pmatrix}$ has $\det M = -x^2 + (1 + x^2) = 1$, maps $\infty \mapsto x / 1 = x$, and maps $x \mapsto \infty$ (since $1 \cdot x - x = 0$).
+\item For $\{x, y\} \subseteq F$ with $x \neq y$: set $\delta = y - x \in F^\times$. The squaring map $a \mapsto a^2$ on $F^\times$ has kernel $\{\pm 1\}$ of order $2$, so the subgroup $(F^\times)^2$ of nonzero squares has cardinality $(q - 1)/2$ and index $2$ in $F^\times$. Since $q \equiv 3 \pmod{4}$, $(q - 1)/2$ is odd; if $-1 = u^2$ held in $F^\times$, then $u$ would have multiplicative order $4$ dividing $q - 1$, impossible. Thus $-1 \notin (F^\times)^2$, so $F^\times = (F^\times)^2 \sqcup (-(F^\times)^2)$ and there exist $\varepsilon \in \{\pm 1\}$ and $w \in F^\times$ with $\varepsilon \delta = w^2$. Putting $D_w = \begin{pmatrix} w & 0 \\ 0 & w^{-1} \end{pmatrix}$ and $U_\varepsilon = \begin{pmatrix} 1 & 0 \\ \varepsilon & 1 \end{pmatrix}$ in $\mathrm{SL}_2(F)$, define
+\begin{equation*}
+M = T_x D_w U_\varepsilon S U_{-\varepsilon} D_{w^{-1}} T_{-x} \in \mathrm{SL}_2(F).
+\end{equation*}
+\end{itemize}
+
+Since $\varepsilon^2 = 1$, the inner conjugate $U_\varepsilon S U_{-\varepsilon} = \begin{pmatrix} \varepsilon & -1 \\ 2 & -\varepsilon \end{pmatrix}$ exchanges $0$ and $\varepsilon$ ($0 \mapsto (-1)/(-\varepsilon) = \varepsilon$ and $\varepsilon \mapsto (\varepsilon^2 - 1)/(2\varepsilon - \varepsilon) = 0$), while $T_x D_w$ fixes $\infty$, sends $0 \mapsto x$, and sends $\varepsilon \mapsto x + w^2 \varepsilon = x + \varepsilon^2 \delta = y$. Hence $M \cdot x = y$ and $M \cdot y = x$.
+
+Transporting $G_0$ along any bijection $\mathbb{P}^1(F) \simeq [q + 1]$ produces a generously transitive subgroup $G \le S_{q + 1}$ of order $k_q (q + 1)$.
+
+Consequently $G$ yields a $\mathrm{SimpleURS}(q + 1, k_q)$. For any $s \ge 0$, the Boolean group $(\mathbb{Z}/2\mathbb{Z})^s$ gives a $\mathrm{SimpleURS}(2^s, 1)$ (every translation row is distinct, $a + x = a' + x \Rightarrow a = a'$, and $a + j_1 = p, a + j_2 = q \iff a + j_1 = q, a + j_2 = p$ since $p + j_1 = q + j_2 \iff q + j_1 = p + j_2$ in characteristic $2$). Taking the Kronecker product (Theorem~2.1(4)) produces $\mathrm{SimpleURS}(2^s(q + 1), k_q)$ with $k_q$ odd, proving (3.7).
+
+(2) By Euclid's argument modulo $4$, given $N$, let $M = 4 \cdot (\max(N, 3))! - 1 \equiv 3 \pmod{4}$ ($M \ge 23$). Since $M$ is odd and a product of primes $\equiv 1 \pmod{4}$ is $\equiv 1 \pmod{4}$, $M$ has a prime divisor $p \equiv 3 \pmod{4}$. No prime $p \le \max(N, 3)$ can divide $M$ (as it divides $4(\max(N, 3))!$), so $p > \max(N, 3)$, hence $p + 1 > N$. Applying (1) to $F = \mathbb{Z}/p\mathbb{Z}$ with $s = 0$ yields (3.8).
+\end{proof}
+
+\section{Simple \texorpdfstring{$\mathrm{URS}$}{URS} Duality, Dihedral Coset Surgery, and the Odd Spectrum}
+
+\subsection{Set formulation, complementation duality, and even/power-of-\texorpdfstring{$2$}{2} spectra}
+
+A subset $S \subseteq S_n$ is a \emph{set-$\mathrm{URS}$} (\texttt{IsSetURS S}, \texttt{L225}) if for all distinct $j_1 \neq j_2$ and all $p, q \in [n]$, $|\{g \in S : g(j_1) = p, g(j_2) = q\}| = |\{g \in S : g(j_1) = q, g(j_2) = p\}|$. By Theorem~2.1(1) (for $n \ge 2$), $\mathrm{SimpleURS}(n, k) \neq \emptyset$ if and only if there exists a set-$\mathrm{URS}$ $S \subseteq S_n$ with $|S| = k n$. Since $|S_n| = n! = (n - 1)! \cdot n$ and $S_n$ itself is a set-$\mathrm{URS}$ (with bivariate count $(n - 2)!$ for $p \neq q$ and $0$ for $p = q$), set-$\mathrm{URS}$ subsets satisfy two basic laws:
+\begin{itemize}
+\item \textbf{Disjoint union / difference:} if $S \subseteq T$ (or $S \cap T = \emptyset$) are set-$\mathrm{URS}$, then $T \setminus S$ (respectively $S \cup T$) is a set-$\mathrm{URS}$.
+\item \textbf{Left-coset invariance:} if $H \le S_n$ is generously transitive of order $r n$, then for \emph{every} $\sigma \in S_n$ the left coset $\sigma H$ has size $r n$ and is a set-$\mathrm{URS}$, because for $j_1 \neq j_2$, $(\sigma g)(j_1) = p$ and $(\sigma g)(j_2) = q$ if and only if $g(j_1) = \sigma^{-1}(p)$ and $g(j_2) = \sigma^{-1}(q)$, which is symmetric in $(p, q)$. Likewise every conjugate $\sigma H \sigma^{-1}$ is generously transitive of order $r n$.
+\end{itemize}
+
+\begin{theorem}\textnormal{(Simple $\mathrm{URS}$ range, duality, even-$k$ spectrum, and power-of-$2$ characterization; \leandecl{simpleURS\_\allowbreak{}duality\_\allowbreak{}even\_\allowbreak{}and\_\allowbreak{}pow2\_\allowbreak{}iff} (\texttt{L3191}); cf. \cite[Lemma~3, Proposition~2, Theorem~2, pp.~8--9]{r9}).}
+\begin{enumerate}
+\item For all $n \ge 1$ and $k$, $\mathrm{SimpleURS}(n, k) \neq \emptyset \implies k \le (n - 1)!$.
+\item \emph{(Complementation duality.)} For all $n \ge 2$ and $0 \le k \le (n - 1)!$, $\mathrm{SimpleURS}(n, k) \neq \emptyset \iff \mathrm{SimpleURS}(n, (n - 1)! - k) \neq \emptyset$.
+\item \emph{(Even-$k$ spectrum.)} For all $n \ge 1$ and every even $k \ge 2$, $\mathrm{SimpleURS}(n, k) \neq \emptyset \iff k \le (n - 1)!$.
+\item \emph{(Power-of-$2$ complete spectrum.)} For all $s \ge 0$ and every $k \ge 1$, $\mathrm{SimpleURS}(2^s, k) \neq \emptyset \iff k \le (2^s - 1)!$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Row injectivity embeds $[k n]$ into $S_n$, so $k n \le n! = (n - 1)! n$, giving $k \le (n - 1)!$ since $n \ge 1$.
+
+(2) For $S \subseteq S_n$ of size $k n$, $S_n \setminus S$ has size $((n - 1)! - k) n$ and is a set-$\mathrm{URS}$ if and only if $S$ is, since $|\{g \in S_n : g(j_1) = p, g(j_2) = q\}|$ is symmetric in $(p, q)$.
+
+(3) For $n \le 2$, $(n - 1)! = 1 < 2 \le k$ so both sides are false. For $n \ge 3$, transport the dihedral group $D_n = \{x \mapsto a \pm x : a \in \mathbb{Z}/n\mathbb{Z}\}$ to a subgroup $H \le S_n$ of order $2n$ (distinct elements since $n \ge 3$, so $+1 \neq -1$ in $\mathbb{Z}/n\mathbb{Z}$). Clearly $H$ is generously transitive ($x \mapsto (u + v) - x$ swaps $u \leftrightarrow v$). The left cosets of $H$ partition $S_n$ into $n! / (2n) = (n - 1)! / 2$ pairwise disjoint set-$\mathrm{URS}$ blocks of size $2n$. Taking the union of any $t = k / 2 \in [1, (n - 1)! / 2]$ cosets yields a set-$\mathrm{URS}$ of size $2t n = k n$.
+
+(4) For $s = 0$, $2^0 = 1$ and $k = 1$ is realized by the unique $1 \times 1$ array. For $s \ge 1$, transport the regular translation subgroup $T \cong (\mathbb{Z}/2\mathbb{Z})^s$ to a subgroup $T \le S_{2^s}$ of order $2^s$; $T$ is generously transitive ($x \mapsto (u + v) + x$ swaps $u \leftrightarrow v$), so its $(2^s)! / 2^s = (2^s - 1)!$ left cosets partition $S_{2^s}$ into set-$\mathrm{URS}$ blocks of size $2^s$, and the union of any $k \in [1, (2^s - 1)!]$ cosets has size $k \cdot 2^s$.
+\end{proof}
+
+\subsection{Dihedral double-coset surgery, the odd simple spectrum, and \texorpdfstring{$n = 6, 10$}{n = 6, 10}}
+
+\begin{theorem}\textnormal{(Quasipolynomial bound on $k_{\mathrm{URS}}^{\mathrm{simp}}(n)$, odd simple spectrum, and sharpened bounds at $n = 6, 10$; \leandecl{simpleURS\_\allowbreak{}odd\_\allowbreak{}quasipolynomial\_\allowbreak{}and\_\allowbreak{}spectrum} (\texttt{L5604})).}
+\begin{enumerate}
+\item \emph{(Quasipolynomial and $2^n$ simple threshold.)} For every even $n \ge 2$, $k_{\mathrm{URS}}^{\mathrm{simp}}(n)$ is odd, $\mathrm{SimpleURS}(n, k_{\mathrm{URS}}^{\mathrm{simp}}(n)) \neq \emptyset$, and
+\begin{equation}
+k_{\mathrm{URS}}(n) \le k_{\mathrm{URS}}^{\mathrm{simp}}(n) \le (2n - 1) R_{\mathrm{mul}}(n) \le (2n - 1) R_{\mathrm{bin}}(n) < \min\bigl\{2^n, \, 2^{\binom{\lfloor \log_2 n \rfloor + 3}{2} - 3}\bigr\}. \tag{4.1}
+\end{equation}
+\item \emph{(Symmetric odd simple spectrum.)} For every even $n \ge 6$ and every odd $k$ satisfying
+\begin{equation}
+(2n - 1) R_{\mathrm{mul}}(n) \le k \le (n - 1)! - (2n - 1) R_{\mathrm{mul}}(n), \tag{4.2}
+\end{equation}
+\end{enumerate}
+
+there exists a $\mathrm{SimpleURS}(n, k)$.
+\begin{enumerate}
+\item \emph{(Sharpened $n = 6$ spectrum.)} $k_{\mathrm{URS}}^{\mathrm{simp}}(6) \le 9$, and $\mathrm{SimpleURS}(6, k) \neq \emptyset$ for every odd $k \in [9, 111]$ (note $5! - 9 = 111$).
+\item \emph{(Sharpened $n = 10$ spectrum via $\mathrm{AGL}_1(\mathbb{F}_8)$.)} The threshold satisfies $k_{\mathrm{URS}}^{\mathrm{simp}}(10) \le 119$, with $\mathrm{SimpleURS}(10, k) \neq \emptyset$ for all odd $k \in [119, 362761]$ (note $9! - 119 = 362761$).
+\item \emph{(Arbitrary-base subexponentiality.)} For every real $C > 1$, there exists $N_0 \in \mathbb{N}$ such that $k_{\mathrm{URS}}^{\mathrm{simp}}(n) \le C^n$ for all even $n \ge N_0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: Dihedral double-coset surgery for even $n = 2m \ge 12$.} Let $M : [r(n - 1)] \to S_n$ lie in $\mathrm{QBF}(n, r)$ with $r \ge 1$, and let $D = D_n \le S_n$ be the standard dihedral subgroup of order $2n = 4m$, containing $1$ and the unique central/antipodal or standard fixed-point-free reflection $\mu_0(x) = -1 - x$ (and $2m - 1$ non-identity elements in $D \setminus \{1\}$). Suppose we select conjugators $\alpha_1, \dots, \alpha_r \in S_n$ and $\beta_1, \dots, \beta_{r(n - 1)} \in S_n$ such that:
+\begin{itemize}
+\item For each $a \in [r]$, set $P_a = (\alpha_a D \alpha_a^{-1}) \setminus \{1\}$ ($|P_a| = 2n - 1$);
+\item For each $t \in [r(n - 1)]$, set $Q_t = M_t (\beta_t D \beta_t^{-1}) \setminus \{M_t\} = M_t \bigl((\beta_t D \beta_t^{-1}) \setminus \{1\}\bigr)$ ($|Q_t| = 2n - 1$);
+\item All $r + r(n - 1) = r n$ punctured sets $P_0, \dots, P_{r - 1}, Q_0, \dots, Q_{r(n - 1) - 1}$ are \textbf{pairwise disjoint}.
+\end{itemize}
+
+Then their disjoint union $V = \bigl(\bigsqcup_{a = 0}^{r - 1} P_a\bigr) \sqcup \bigl(\bigsqcup_{t = 0}^{r(n - 1) - 1} Q_t\bigr) \subseteq S_n$ has exact cardinality $|V| = r n (2n - 1) = ((2n - 1) r) n$, and for every $j_1 \neq j_2$ and $p, q \in [n]$, adding the indicator counts of the $r$ deleted copies of $1$ and the $r(n - 1)$ deleted rows $M_t$ gives
+\begin{equation}
+N_V(j_1, j_2; p, q) + N_{A_M}(j_1, j_2; p, q) = \sum_{a = 0}^{r - 1} N_{\alpha_a D \alpha_a^{-1}}(j_1, j_2; p, q) + \sum_{t = 0}^{r(n - 1) - 1} N_{M_t \beta_t D \beta_t^{-1}}(j_1, j_2; p, q), \tag{4.3}
+\end{equation}
+
+where $A_M \in \mathrm{URS}(n, r)$ is the identity-stacked array of $M$ (Theorem~2.3(1)). Since every conjugate $\alpha_a D \alpha_a^{-1}$, every left coset $M_t \beta_t D \beta_t^{-1}$, and $A_M$ itself are symmetric in $(p, q)$, subtraction in (4.3) proves $N_V(j_1, j_2; p, q) = N_V(j_1, j_2; q, p)$, so $V$ is a set-$\mathrm{URS}$ yielding $\mathrm{SimpleURS}(n, (2n - 1) r)$.
+
+\emph{Counting bad conjugators (greedy selection).} We choose $\alpha_0, \dots, \alpha_{r - 1}$ and $\beta_0, \dots, \beta_{r(n - 1) - 1}$ sequentially. At any stage, the union $U$ of all already-chosen sets has size $|U| < r n (2n - 1)$. Given a target element $g \in U$ and a fixed non-identity $h \in D \setminus \{1\}$, the number of permutations $\sigma \in S_n$ satisfying $\sigma h \sigma^{-1} = g$ equals $0$ when $g$ is not conjugate to $h$ and $|C_{S_n}(h)|$, the size of the centralizer of $h$ in $S_n$, otherwise. For $n = 2m$ ($m \ge 6$), write $h \in D \setminus \{1\}$:
+\begin{itemize}
+\item If $h$ is a reflection $x \mapsto c - x$: when $c$ is odd, $h$ is fixed-point-free with $m$ disjoint $2$-cycles, so $|C_{S_{2m}}(h)| = 2^m m!$; when $c$ is even, $h$ fixes two antipodal points and has $m - 1$ disjoint $2$-cycles, so $|C_{S_{2m}}(h)| = 2 \cdot 2^{m - 1}(m - 1)! = 2^m (m - 1)! \le 2^m m!$.
+\item If $h$ is a nontrivial rotation $x \mapsto x + c$ ($c \neq 0$ in $\mathbb{Z}/2m\mathbb{Z}$): let $d = \gcd(c, 2m) \in [1, m]$, so $h$ consists of $d$ disjoint cycles of length $\ell = 2m / d \ge 2$. Each centralizer element permutes the $d$ cycles ($d!$ choices) and rotates each cycle ($\ell^d$ choices), so $|C_{S_{2m}}(h)| = d! \, \ell^d$. If $d = m$ ($\ell = 2$), this is $2^m m!$; if $d < m$ (so $\ell \ge 3$ and $d \le 2m / 3$), standard factorial comparison gives $d! \, \ell^d \le 2^m m!$.
+\end{itemize}
+
+Summing over all $4m - 1$ choices of $h \in D \setminus \{1\}$ and all $|U| \le r n (2n - 1)$ elements $g \in U$ (or $M_t^{-1} g \in U$ when choosing $\beta_t$, skipping $M_t^{-1} g = 1$), the total number of forbidden $\sigma \in S_{2m}$ is strictly less than $(2m)!$ whenever
+\begin{equation}
+32 \, m^3 \, r \, 2^m \, m! \le (2m)!, \tag{4.4}
+\end{equation}
+
+since $r (2m)(4m - 1)^2 < 32 m^3 r$. Because $r = R_{\mathrm{mul}}(2m) \le R_{\mathrm{bin}}(2m) < 2^m$ (Theorem~3.1(2)) and $\binom{2m}{m} = (2m)! / (m!)^2$, (4.4) holds for all $m \ge 6$: explicitly verified for $m = 6, 7, 8, 9, 10$ (using $R_{\mathrm{bin}}(12) = 3, R_{\mathrm{bin}}(14) = 33, R_{\mathrm{bin}}(16) = 1, R_{\mathrm{bin}}(18) = 15, R_{\mathrm{bin}}(20) = 7$) and by rapid induction for $m \ge 11$ since $2^{2m} \cdot 32 m^3 \le (2m)! / m! = \prod_{j = 1}^m (m + j)$. Hence a valid $\sigma \in S_n$ always exists, constructing a set-$\mathrm{URS}$ $V$ with $|V| = k_0 n$, $k_0 = (2n - 1) R_{\mathrm{mul}}(n)$, for every even $n \ge 12$.
+
+\emph{Step 2: Adding free dihedral cosets to fill the odd spectrum (part (2)).} Partition $S_n$ into $F = (n - 1)! / 2$ left cosets of $D_n$, each of size $2n$. Since the blocks are pairwise disjoint, at most $|V| = k_0 n$ blocks intersect $V$, leaving at least $\mathrm{fr} = F - k_0 n$ blocks completely disjoint from $V$. Adjoining any $t \in [0, \mathrm{fr}]$ of these free cosets to $V$ gives a set-$\mathrm{URS}$ of size $(k_0 + 2t) n$, realizing every odd $k \in [k_0, k_0 + 2\mathrm{fr}]$. Note $k_0 + 2\mathrm{fr} = (n - 1)! - (2n - 1) k_0$. For all even $n = 2m \ge 12$, $(4n - 2) k_0 \le (n - 1)!$, so the lower interval $[k_0, k_0 + 2\mathrm{fr}]$ and its complement-dual image $[(n - 1)! - (k_0 + 2\mathrm{fr}), (n - 1)! - k_0] = [(2n - 1) k_0, (n - 1)! - k_0]$ (Theorem~4.1(2)) \textbf{overlap} and cover the entire odd interval $[k_0, (n - 1)! - k_0]$. For $n = 8$, $k_0 \ge 1$ and Theorem~4.1(4) already realizes \emph{every} $k \in [1, 7!]$. For $n = 6$ and $n = 10$, $(2 \cdot 6 - 1) R_{\mathrm{mul}}(6) = 33 \ge 9$ and $(2 \cdot 10 - 1) R_{\mathrm{mul}}(10) = 133 \ge 119$, so parts (3) and (4) below establish a \emph{strictly larger} odd interval containing (4.2).
+
+\emph{Step 3: Sharpened construction at $n = 6$ (part (3)).} On $[6]$, the $15$ fixed-point-free involutions of $S_6$ form an injective $\mathrm{QBF}(6, 3)$ (every edge $\{u, v\}$ extends to $3$ perfect matchings of $[6] \setminus \{u, v\}$, and every pair of disjoint edges extends uniquely to the remaining edge, forming a $1$-hyperfactorization of $K_6$). Take the three cyclic orderings $c_1 = (0, 1, 2, 3, 4, 5)$, $c_2 = (0, 1, 2, 4, 5, 3)$, and $c_3 = (0, 1, 2, 5, 3, 4)$ of $[6]$, with dihedral subgroups $D(c_1), D(c_2), D(c_3) \le S_6$ of order $12$, together with the three left cosets $\rho_1 D(c_1), \rho_2 D(c_1), \rho_3 D(c_1)$ centered at the fixed-point-free involutions $\rho_1 = (0\;2)(1\;3)(4\;5)$, $\rho_2 = (0\;2)(1\;4)(3\;5)$, and $\rho_3 = (0\;2)(1\;5)(3\;4)$. Each $D(c_i)$ contains $1$ and $3$ fixed-point-free reflections, each $\rho_i D(c_1)$ contains $2$ fixed-point-free involutions (namely $\rho_i$ and $\rho_i r$, where $r \in D(c_1)$ is the half-turn $(0\;3)(1\;4)(2\;5)$), these $3 \cdot 3 + 3 \cdot 2 = 15$ fixed-point-free involutions are pairwise distinct, and the six punctured sets $D(c_i) \setminus (\{1\} \cup \mathcal{I}_6)$ and $\rho_i D(c_1) \setminus \mathcal{I}_6$ (where $\mathcal{I}_6$ denotes the $15$ fixed-point-free involutions) are pairwise disjoint of sizes $8, 8, 8, 10, 10, 10$. Their union $V \subseteq S_6$ has cardinality $3 \cdot 8 + 3 \cdot 10 = 54 = 9 \cdot 6$, and its bivariate frequencies equal those of the six dihedral cosets minus $3 \cdot \mathrm{id}$ minus $\mathcal{I}_6$ (which has symmetric bivariate frequencies by Theorem~2.3(1)), so $V$ is a set-$\mathrm{URS}$ of index $9$. Moreover, among the $60$ left cosets of $D(c_1)$ in $S_6$, the $30$ elements of $\bigcup_{i = 1}^3 (\rho_i D(c_1) \setminus \mathcal{I}_6)$ occupy only $3$ cosets, the $8$ elements of $D(c_1) \setminus (\{1\} \cup \mathcal{I}_6)$ occupy $1$ coset, and the remaining $16$ elements of $(D(c_2) \cup D(c_3)) \setminus (\{1\} \cup \mathcal{I}_6)$ meet at most $16$ further cosets, leaving at least $60 - 20 = 40 \ge 34$ left cosets of $D(c_1)$ completely disjoint from $V$. Adjoining any $t \in [0, 34]$ free cosets realizes every odd $k \in [9, 77]$, and complementation $k \mapsto 120 - k$ (Theorem~4.1(2)) realizes every odd $k \in [43, 111]$; the two intervals overlap on $[43, 77]$, covering every odd $k \in [9, 111]$ and yielding $k_{\mathrm{URS}}^{\mathrm{simp}}(6) \le 9$.
+
+\emph{Step 4: Sharpened $\mathrm{AGL}_1(\mathbb{F}_8)$ construction at $n = 10$ (part (4)).} Identify $[10] = \mathbb{F}_8 \sqcup \{8, 9\}$, where $\mathbb{F}_8$ has additive XOR structure and multiplicative cyclic group $\mathbb{F}_8^\times \cong \mathbb{Z}/7\mathbb{Z}$. Let $\mathrm{AGL}_1(\mathbb{F}_8) = \{\sigma_{a, b} : a \in \mathbb{F}_8^\times, b \in \mathbb{F}_8\} \le S_{10}$ (of order $7 \cdot 8 = 56$) act by $x \mapsto a x + b$ on $\mathbb{F}_8$ and fix $8$ and $9$ pointwise. Augmenting the regular translation $1$-factorization $Q_8 = \{x \mapsto x + d : d \in \mathbb{F}_8^\times\} \in \mathrm{QBF}(8, 1)$ by Theorem~2.3(5) produces an \emph{injective} $63$-involution family $M_{10} \in \mathrm{QBF}(10, 7)$ that splits under $\mathrm{AGL}_1(\mathbb{F}_8)$-conjugation into exactly \textbf{two orbits}:
+\begin{itemize}
+\item A $7$-element orbit $\{\sigma_{a, 0} m_a \sigma_{a, 0}^{-1} : a \in \mathbb{F}_8^\times\}$ (corresponding to $s = \mathrm{none}$), where $m_a$ translates $\mathbb{F}_8$ by $+1$ and swaps $8 \leftrightarrow 9$;
+\item A $56$-element regular orbit $\{\sigma_{a, b} m_b \sigma_{a, b}^{-1} : (a, b) \in \mathrm{AGL}_1(\mathbb{F}_8)\}$ (corresponding to $s = \mathrm{some}(b)$), where $m_b$ swaps $0 \leftrightarrow 8$, $1 \leftrightarrow 9$, and maps $x \mapsto x + 1$ on $\mathbb{F}_8 \setminus \{0, 1\}$.
+\end{itemize}
+
+Choose a single cyclic ordering $c_a$ of $[10]$ whose dihedral group $D(c_a)$ (order $20$) contains both $1$ and $m_a$, and a second cyclic ordering $c_b$ so that the left coset $m_b D(c_b)$ (order $20$) contains $m_b$, such that:
+\begin{itemize}
+\item the $18$ punctured elements of $D(c_a) \setminus \{1, m_a\}$ have pairwise distinct $\mathbb{F}_8^\times$-conjugacy invariants $\psi(g)$ (and trivial $\mathbb{F}_8^\times$-centralizers), producing $|V_1| = 7 \cdot 18 = 126$ distinct elements;
+\item the $19$ punctured elements of $m_b D(c_b) \setminus \{m_b\}$ carry pairwise distinct $\mathrm{AGL}_1(\mathbb{F}_8)$-conjugacy invariants $\phi(g)$ and have trivial centralizers in $\mathrm{AGL}_1(\mathbb{F}_8)$, producing $|V_2| = 56 \cdot 19 = 1064$ distinct elements;
+\item the $\phi$-invariant sets of $V_1$ and $V_2$ are disjoint, so $V_1 \cap V_2 = \emptyset$.
+\end{itemize}
+
+Then $V = V_1 \sqcup V_2 \subseteq S_{10}$ has cardinality $126 + 1064 = 1190 = 119 \cdot 10$ (saving $7$ full indices over $133 = 19 \cdot 7$ by absorbing \emph{both} $1$ and $\sigma_{a, 0} m_a \sigma_{a, 0}^{-1}$ inside each of the $7$ dihedral groups $\sigma_{a, 0} D(c_a) \sigma_{a, 0}^{-1}$), and the same cancellation identity (4.3) against $7 \cdot \mathrm{id} + M_{10} \in \mathrm{URS}(10, 7)$ proves that $V$ is a set-$\mathrm{URS}$. Out of the $9! / 2 = 181440$ left cosets of $D_{10}$ in $S_{10}$, at least $181440 - 1190 = 180250$ are disjoint from $V$, realizing every odd $k \in [119, 119 + 2 \cdot 180250] = [119, 360619]$; complementation $k \mapsto 362880 - k$ fills $(360619, 362761]$ (since $362880 - 360621 = 2259 \in [119, 360619]$), realizing every odd $k \in [119, 362761]$ and giving $k_{\mathrm{URS}}^{\mathrm{simp}}(10) \le 119$.
+
+\emph{Step 5: Completion of (1) and (5).} For $n = 2, 4, 8$, $k_{\mathrm{URS}}^{\mathrm{simp}}(n) = 1 \le (2n - 1) R_{\mathrm{mul}}(n)$; for $n = 6$, $k_{\mathrm{URS}}^{\mathrm{simp}}(6) \le 9 < 33 = 11 \cdot 3$; for $n = 10$, $k_{\mathrm{URS}}^{\mathrm{simp}}(10) \le 119 < 133 = 19 \cdot 7$; and for even $n \ge 12$, Step 1 gives $k_{\mathrm{URS}}^{\mathrm{simp}}(n) \le (2n - 1) R_{\mathrm{mul}}(n) \le (2n - 1) R_{\mathrm{bin}}(n)$. Moreover, for every even $n = 2m \ge 2$, $2n - 1 = 4m - 1 < 2^{2m} / 2^m = 2^m$ holds for $m \ge 5$, giving $(2n - 1) R_{\mathrm{bin}}(n) < 2^m \cdot 2^m = 2^n$ (and checked directly for $n = 2, 4, 6, 8$: $3 < 4$, $7 < 16$, $33 < 64$, $15 < 256$). With $L = \lfloor \log_2 n \rfloor$, $2n - 1 < 2^{L + 2}$ and $R_{\mathrm{bin}}(n) \le 2^{\binom{L + 2}{2} - 3}$, so $(2n - 1) R_{\mathrm{bin}}(n) < 2^{\binom{L + 2}{2} + (L + 2) - 3} = 2^{\binom{L + 3}{2} - 3}$. Finally, given $C > 1$, choose $C_1 = C^{1/2} \in (1, C)$; using Theorem~3.2(1) to bound $R_{\mathrm{bin}}(n) \le C_1^n$ eventually and $2n - 1 \le C_1^n$ eventually yields $k_{\mathrm{URS}}^{\mathrm{simp}}(n) \le (2n - 1) R_{\mathrm{bin}}(n) \le C_1^{2n} = C^n$ for all sufficiently large even $n$.
+\end{proof}
+
+\subsection{Comparison of explicit upper bounds on \texorpdfstring{$k_{\mathrm{URS}}(n)$}{kURS(n)} and \texorpdfstring{$k_{\mathrm{URS}}^{\mathrm{simp}}(n)$}{kURSsimp(n)}}
+
+Table~1 records the exact values of our upper bounds across representative even orders $n$, illustrating the complementary regimes of $R_{\mathrm{bin}}$, $R_{\mathrm{mul}}$ (first strictly beating $R_{\mathrm{bin}}$ at $n = 36 = 6 \cdot 6$ where $9 < 15$, and gaining a factor of $42.4$ at $n = 60, 62$), the surgery bound $(2n - 1) R_{\mathrm{mul}}(n)$ with its $n = 6, 10$ refinements, and the projective $\mathrm{PSL}_2(\mathbb{F}_q)$ bound of Theorem~3.4 (which beats the simple surgery bound at $n = 12, 20, 28, 44, 60$ and beats even the \emph{non-simple} multiplicative bound $R_{\mathrm{mul}}(n)$ at $n = 332$).
+
+\begin{table}[htbp]
+\centering
+\caption{Explicit upper bounds on $k_{\mathrm{URS}}(n)$ and $k_{\mathrm{URS}}^{\mathrm{simp}}(n)$ across representative even orders $n$.}
+\footnotesize
+\begin{tabular}{@{}rrrrrl@{}}
+\toprule
+$n$ & $R_{\mathrm{bin}}(n)$ & $R_{\mathrm{mul}}(n)$ & $(2n-1)R_{\mathrm{mul}}(n)$ & Best $k_{\mathrm{URS}}^{\mathrm{simp}}(n)$ & Method \\
+\midrule
+$2^s$ & $1$ & $1$ & $2^{s + 1} - 1$ & $1$ (exact) & $(\mathbb{Z}/2\mathbb{Z})^s$ (Thm.~4.1) \\
+$6$ & $3$ (exact) & $3$ (exact) & $33$ & $9$ & $S_6$ surgery (Thm.~4.2(3)) \\
+$10$ & $7$ & $7$ & $133$ & $119$ & $\mathrm{AGL}_1(\mathbb{F}_8)$ (Thm.~4.2(4)) \\
+$12$ & $3$ & $3$ & $69$ & $55$ & $\mathrm{PSL}_2(\mathbb{F}_{11})$ (Thm.~3.4) \\
+$14$ & $33$ & $33$ & $891$ & $891$ & $D_{14}$ surgery (Thm.~4.2(1)) \\
+$18$ & $15$ & $15$ & $525$ & $525$ & $D_{18}$ surgery (Thm.~4.2(1)) \\
+$20$ & $7$ & $7$ & $273$ & $171$ & $\mathrm{PSL}_2(\mathbb{F}_{19})$ (Thm.~3.4) \\
+$24$ & $3$ & $3$ & $141$ & $141$ & $D_{24}$ surgery (Thm.~4.2(1)) \\
+$28$ & $33$ & $33$ & $1815$ & $351$ & $\mathrm{PSL}_2(\mathbb{F}_{27})$ (Thm.~3.4) \\
+$36$ & $15$ & $9$ & $639$ & $639$ & $6 \times 6$ product + surgery \\
+$44$ & $133$ & $133$ & $11571$ & $903$ & $\mathrm{PSL}_2(\mathbb{F}_{43})$ (Thm.~3.4) \\
+$60$ & $891$ & $21$ & $2499$ & $1711$ & $\mathrm{PSL}_2(\mathbb{F}_{59})$ (Thm.~3.4) \\
+$62$ & $52569$ & $1239$ & $152397$ & $152397$ & $60 + 2$ aug. + surgery \\
+$332$ & $90139$ & $90139$ & $59762157$ & $54615$ & $\mathrm{PSL}_2(\mathbb{F}_{331})$ (Thm.~3.4) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Algebraic Rigidity and Parity Dichotomy for Group-Induced Designs}
+
+\subsection{Boolean-group rigidity and exact enumeration at \texorpdfstring{$k = 1$}{k = 1}}
+
+An $n \times n$ array $A : [n] \to [n] \to [n]$ is a \emph{reduced unit $\mathrm{URS}$} (\texttt{IsReducedUnitURS n A}, \texttt{L92}; cf. \cite[Theorem~1 and Corollary~3, p.~7]{r9}) if $A$ is a $\mathrm{URS}(n, 1)$ (viewed via $[1 \cdot n] \cong [n]$) and its first row and first column are standardized to $A_{0, j} = j$ and $A_{i, 0} = i$ for all $i, j \in [n]$.
+
+\begin{theorem}\textnormal{(Boolean-group rigidity, $k_{\mathrm{URS}}(6) = 3$, and exact reduced count at $k = 1$; \leandecl{urs\_\allowbreak{}unit\_\allowbreak{}group\_\allowbreak{}rigidity\_\allowbreak{}and\_\allowbreak{}exact\_\allowbreak{}count} (\texttt{L6182}); cf. \cite[Theorem~1, Corollary~3, p.~7; Table~1, p.~11]{r9}).}
+\begin{enumerate}
+\item \emph{(Unique Boolean group structure.)} For every $n \ge 1$ and every reduced unit $\mathrm{URS}$ $A$ on $[n]$, there exists a unique abelian group structure $([n], +, 0)$ with $a + b = A_{a, b}$ for all $a, b \in [n]$; it has neutral element $0 \in [n]$ and exponent dividing $2$ ($a + a = 0$ for all $a \in [n]$).
+\item \emph{(Power-of-$2$ characterization.)} For every $n \ge 1$, $\mathrm{URS}(n, 1) \neq \emptyset \iff n = 2^s$ for some $s \ge 0$; for every even $n \ge 2$, $k_{\mathrm{URS}}(n) = 1 \iff n = 2^s$ for some $s \ge 1$.
+\item \emph{(First non-power-of-$2$ threshold.)} $k_{\mathrm{URS}}(6) = 3$.
+\item \emph{(Exact reduced count.)} For every $s \ge 0$,
+\begin{equation}
+\bigl|\mathrm{URS}_{\mathrm{red}}(2^s, 1)\bigr| \cdot \prod_{i = 0}^{s - 1} (2^s - 2^i) = (2^s - 1)!. \tag{5.1}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Write $a \oplus b = A_{a, b}$. Normalization gives $0 \oplus b = b$ and $a \oplus 0 = a$. Since $k = 1$, each column contains every symbol \emph{at most once}, so $N_A(j_1, j_2; p, q) \in \{0, 1\}$, and (1.2) says: for all $j_1 \neq j_2$, $(\exists i,\, i \oplus j_1 = p \text{ and } i \oplus j_2 = q) \iff (\exists i,\, i \oplus j_1 = q \text{ and } i \oplus j_2 = p)$.
+\begin{itemize}
+\item \emph{Exponent $2$ ($a \oplus a = 0$).} For $a \neq 0$, row $0$ gives $0 \oplus 0 = 0$ and $0 \oplus a = a$; reflection in columns $(0, a)$ yields $i$ with $i \oplus 0 = a$ (forcing $i = a$) and $i \oplus a = 0$, so $a \oplus a = 0$ (and $0 \oplus 0 = 0$).
+\item \emph{Commutativity ($a \oplus b = b \oplus a$).} Trivial if $a = 0$, $b = 0$, or $a = b$. For distinct nonzero $a, b$, row $a$ in columns $(0, b)$ has $(a, a \oplus b)$; reflection yields row $i = a \oplus b$ with $(a \oplus b) \oplus b = a$. Applying the same rule to columns $(a, b)$: row $0$ has $(a, b)$, so reflection gives $i$ with $i \oplus a = b$ and $i \oplus b = a$. By column-$b$ uniqueness and $(a \oplus b) \oplus b = a$, we get $i = a \oplus b$; by symmetry (exchanging $a, b$), $i = b \oplus a$, hence $a \oplus b = b \oplus a$, and we also proved the cancellation identity $(a \oplus b) \oplus b = a$ for all $a, b$.
+\item \emph{Associativity ($(a \oplus b) \oplus c = a \oplus (b \oplus c)$).} Immediate if any of $a, b, c$ is $0$ or if $b = c$ (using $b \oplus b = 0$ and $(a \oplus b) \oplus b = a$). When $b \neq c$ are nonzero, row $a$ in columns $(b, c)$ has $(a \oplus b, a \oplus c)$; setting $i = (a \oplus b) \oplus c$, we have $i \oplus c = a \oplus b$, so reflection in columns $(b, c)$ yields $k$ with $k \oplus b = a \oplus c$ and $k \oplus c = a \oplus b$. Column-$c$ uniqueness forces $k = i$, so $((a \oplus b) \oplus c) \oplus b = a \oplus c$, and adding $b$ on the right gives $(a \oplus b) \oplus c = (a \oplus c) \oplus b$. Substituting $b \leftrightarrow c$ and using commutativity yields $(a \oplus b) \oplus c = a \oplus (b \oplus c)$. Uniqueness of the \texttt{AddCommGroup} structure follows because the addition table determines $0$, negation, and $\mathbb{N}$/$\mathbb{Z}$-scalar multiplication uniquely.
+\end{itemize}
+
+(2) Given any $B \in \mathrm{URS}(n, 1)$ ($n \ge 1$), permuting columns by $B_0^{-1}$ gives first row $\mathrm{id}$ (preserving $\mathrm{URS}$), and then permuting rows so that column $0$ becomes $\mathrm{id}$ produces a reduced unit $\mathrm{URS}$ $A$. By (1), $[n]$ carries an $\mathbb{F}_2$-vector space structure; choosing a maximal linearly independent subset $e_1, \dots, e_s$ yields an $\mathbb{F}_2$-linear bijection $\mathbb{F}_2^s \simeq [n]$, so $n = 2^s$. Conversely, transporting addition on $\mathbb{F}_2^s$ to $[2^s]$ gives $\mathrm{URS}(2^s, 1)$. For even $n \ge 2$, $k_{\mathrm{URS}}(n) = 1 \iff \mathrm{URS}(n, 1) \neq \emptyset \iff n = 2^s$ with $s \ge 1$.
+
+(3) Since $6$ is not a power of $2$, $k_{\mathrm{URS}}(6) > 1$ by (2); since $k_{\mathrm{URS}}(6)$ is odd and $k_{\mathrm{URS}}(6) \le R_{\mathrm{bin}}(6) = 3$ (Theorem~3.1), $k_{\mathrm{URS}}(6) = 3$.
+
+(4) Fix $V = \mathbb{F}_2^s$ and let $\mathcal{B}_0 = \{f : V \simeq [2^s] \mid f(0) = 0\}$, so $|\mathcal{B}_0| = (2^s - 1)!$. The transport map $\Phi : \mathcal{B}_0 \to \mathrm{URS}_{\mathrm{red}}(2^s, 1)$, $\Phi(f)(a, b) = f(f^{-1}(a) + f^{-1}(b))$, is surjective by (1) (every Boolean group of size $2^s$ is $\mathbb{F}_2$-linearly isomorphic to $V$), and $\Phi(f_1) = \Phi(f_2)$ if and only if $f_2^{-1} \circ f_1 \in \mathrm{GL}(V)$. Thus each fiber of $\Phi$ is a coset of $\mathrm{GL}(V)$ of size $|\mathrm{GL}_s(\mathbb{F}_2)| = \prod_{i = 0}^{s - 1} (2^s - 2^i)$ (counted inductively by choosing each basis vector $v_i \in V \setminus \mathrm{span}(v_0, \dots, v_{i - 1})$), giving (5.1). For example, $|\mathrm{URS}_{\mathrm{red}}(2^s, 1)| = 1, 1, 1, 30, 64864800$ for $s = 0, 1, 2, 3, 4$.
+\end{proof}
+
+\subsection{Parity dichotomy for group-induced \texorpdfstring{$\mathrm{URS}(n, 2)$}{URS(n, 2)} and impossibility at \texorpdfstring{$n \equiv 2 \pmod{4}$}{n = 2 (mod 4)}}
+
+Given $z \in [n]$ and an abelian group structure $A = ([n], +, z)$ with zero $z$, a subgroup $G \le S_n$ is the \emph{generalized dihedral action} of $A$ (\texttt{IsGenDihedralOf z A G}, \texttt{L180}) if $z = 0_A$ and $G = \{x \mapsto a + x : a \in A\} \cup \{x \mapsto a - x : a \in A\}$. Abstractly, a group $H$ is \emph{generalized dihedral} (\texttt{IsAbstractGenDihedral H}, \texttt{L191}) if it contains an index-$2$ abelian subgroup $N \le H$ and an element $t \in H \setminus N$ with $t^2 = 1$ and $t a t = a^{-1}$ for all $a \in N$.
+
+\begin{theorem}\textnormal{(Group-induced characterization and the exact $k = 2$ parity dichotomy; \leandecl{groupInduced\_\allowbreak{}lambda\_\allowbreak{}two\_\allowbreak{}odd\_\allowbreak{}rigidity\_\allowbreak{}and\_\allowbreak{}even\_\allowbreak{}breakdown} (\texttt{L6947}); cf. \cite[Section~2 and Theorem~3, p.~11]{r9}).}
+\begin{enumerate}
+\item For all $n \ge 2$, $k \ge 1$, and $G \le S_n$ with $|G| = k n$, the underlying set of $G$ lies in $\mathcal{S}_{n, k}$ if and only if $G$ is generously transitive.
+\item \emph{(Odd-$n$ generalized-dihedral rigidity.)} For every odd $n \ge 3$, every $z \in [n]$, and every subgroup $G \le S_n$, one has $|G| = 2n$ and $G$ generously transitive if and only if there exists a unique abelian group structure $A$ on $[n]$ with \texttt{IsGenDihedralOf z A G}.
+\item \emph{(Even-$n$ failure of generalized-dihedral rigidity.)} For every $s \ge 4$ ($n = 2^s \ge 16$), there exists a generously transitive subgroup $G \le S_{2^s}$ of order $2 \cdot 2^s$ (inducing a $\mathrm{SimpleURS}(2^s, 2)$) that is \textbf{not} abstractly generalized dihedral.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Sufficiency was proved in Section~3.2. Conversely, if the set of $G$ lies in $\mathcal{S}_{n, k}$ with $k \ge 1$, then its stacked array lies in $\mathrm{URS}(n, k)$, so for every $x, y \in [n]$, $|\{g \in G : g(x) = y\}| = k \ge 1$ (giving transitivity), and for $x \neq y$, since $1 \in G$ contributes $1$ to $N_G(x, y; x, y)$, we have $N_G(x, y; y, x) = N_G(x, y; x, y) \ge 1$, providing $g \in G$ with $g(x) = y$ and $g(y) = x$.
+
+(2) \emph{Sufficiency} is immediate: since $n \ge 3$ is odd, no translation $x \mapsto a + x$ equals a reflection $x \mapsto b - x$ (otherwise $2x = b - a$ for all $x$, so $2(x - z) = 0$ for all $x$, impossible as $A$ has odd order $n \ge 3$), giving $|G| = 2n$, and $x \mapsto (u + v) - x$ swaps $u \leftrightarrow v$.
+
+\emph{Necessity.} Let $G \le S_n$ be generously transitive of order $2n$ with $n = 2m + 1 \ge 3$ odd.
+\begin{itemize}
+\item \emph{Existence of an index-$2$ regular normal subgroup $N \trianglelefteq G$.} Let $G$ act on itself by left multiplication, giving a Cayley embedding $\rho : G \hookrightarrow S_G$. Since $|G| = 2n$ is even, $G$ contains an element $t$ of order $2$ (pair non-identity elements with their inverses; since $2n - 1$ is odd, some $t \neq 1$ satisfies $t^2 = 1$). Then $\rho(t)$ is a product of $n$ disjoint transpositions, and $n$ is odd, so $\mathrm{sgn}(\rho(t)) = (-1)^n = -1$. Therefore the composite homomorphism $\mathrm{sgn} \circ \rho : G \to \{\pm 1\}$ is surjective, and its kernel $N = \ker(\mathrm{sgn} \circ \rho) \trianglelefteq G$ has index $2$ and odd order $|N| = n$.
+\item \emph{Every involution lies in $G \setminus N$, and reflections swap every pair.} Any $g \in G$ swapping distinct $x \leftrightarrow y$ satisfies $g^2(x) = x$; in fact $|G_x| = |G| / n = 2$, and every element of $N$ has odd order dividing $n$, so $N \cap G_x = \{1\}$ (if $1 \neq h \in N \cap G_x$, then $|G_x| = 2$ forces $h^2 = 1$, contradicting $2 \nmid n$). Hence the orbit map $N \to [n]$, $h \mapsto h(z)$, is injective between $n$-element sets, so \textbf{bijective} ($N$ acts regularly on $[n]$). Pick the unique non-identity element $\tau \in G_z$; since $|G_z| = 2$, $\tau^2 = 1$ and $\tau \notin N$.
+\item \emph{Inversion and commutativity of $N$.} For each $x \in [n]$, let $\nu_x \in N$ be the unique element with $\nu_x(z) = x$. For $x \neq z$, choose $g \in G$ swapping $z \leftrightarrow x$. Since $g \notin N$ (otherwise $g^2 \in N$ fixes $z$, so $g^2 = 1$, contradicting $|N|$ odd), we have $g = \nu_x \tau$ (both lie in $G \setminus N$ and map $z \mapsto x$, and $G_z = \{1, \tau\}$ has $\tau \notin N$, so $\nu_x^{-1} g = \tau$). Then $z = g(x) = \nu_x(\tau(\nu_x(z)))$, so $(\tau \nu_x \tau^{-1})(z) = \tau(\nu_x(z)) = \nu_x^{-1}(z)$ (also true for $x = z$ as $\nu_z = 1$). Because $\tau \nu_x \tau^{-1} \in N$ (normality of $N$) and $\nu_x^{-1} \in N$, regularity of $N$ forces $\tau h \tau^{-1} = h^{-1}$ for every $h \in N$. Since conjugation by $\tau$ is an automorphism of $N$, inversion $h \mapsto h^{-1}$ is an automorphism, so for all $h_1, h_2 \in N$, $(h_1 h_2)^{-1} = h_1^{-1} h_2^{-1} = (h_2 h_1)^{-1}$, giving $h_1 h_2 = h_2 h_1$: $N$ is abelian. Transporting the abelian group law of $N$ to $[n]$ via $h \mapsto h(z)$ sets $0_A = z$, identifies $N = \{x \mapsto a + x\}$, and identifies $G \setminus N = N \tau = \{x \mapsto a - x\}$.
+\item \emph{Uniqueness of $A$.} If $A'$ is any second abelian group on $[n]$ with \texttt{IsGenDihedralOf z A' G}, then every $A'$-translation $T'_a(x) = a +' x$ satisfies $(T'_a)^n = 1$ (by Lagrange's theorem on $A'$ of odd order $n$), whereas every element of $G \setminus N$ maps to $-1$ under $\mathrm{sgn} \circ \rho$ so its $n$-th power maps to $(-1)^n = -1 \neq 1$. Hence $T'_a \in N$, so $T'_a = \nu_{T'_a(z)} = \nu_a$, giving $a +' x = a + x$ for all $a, x \in [n]$, and therefore $A' = A$.
+\end{itemize}
+
+(3) Let $s \ge 4$ and $V = \mathbb{F}_2^s$ ($|V| = 2^s$). Define the linear involution $\mathrm{sw} : V \to V$ permuting coordinates via $(0 \leftrightarrow 1)(2 \leftrightarrow 3)$ and fixing all coordinates $i \ge 4$. Form the semidirect product $V \rtimes \mathbb{Z}/2\mathbb{Z}$ acting faithfully on $V$ by $(b, v) \cdot x = v + (\mathrm{sw}(x) \text{ if } b = 1 \text{ else } x)$, and transport it via $V \simeq [2^s]$ to a subgroup $G \le S_{2^s}$. Distinctness of all $2 \cdot 2^s$ elements is immediate (evaluating at $0$ recovers $v$, then evaluating at $e_0$ distinguishes $b = 0$ from $b = 1$ since $\mathrm{sw}(e_0) = e_1 \neq e_0$), and $(0, x + y)$ swaps $x \leftrightarrow y$ for every $x, y \in V$, so $G$ is generously transitive and induces a $\mathrm{SimpleURS}(2^s, 2)$.
+
+Suppose for contradiction that $G$ is abstractly generalized dihedral, with index-$2$ abelian subgroup $N$ ($|N| = 2^s$) and involution $t \in G \setminus N$ inverting $N$.
+\begin{itemize}
+\item \emph{Case 1: $N$ contains $(1, v_0)$ for some $v_0 \in V$.} For every $(0, w) \in N$, commutativity $(1, v_0)(0, w) = (0, w)(1, v_0)$ forces $v_0 + \mathrm{sw}(w) = w + v_0$, i.e., $\mathrm{sw}(w) = w$, so $w_0 = w_1$ and $w_2 = w_3$. Hence $N_0 = \{w \in V : (0, w) \in N\}$ has cardinality $|N_0| \le 2^{s - 2}$. Moreover, left-multiplying any $(1, w) \in N$ by $(1, v_0) \in N$ sends $w \mapsto v_0 + \mathrm{sw}(w) \in N_0$ injectively, so $|N_1| \le |N_0|$. Therefore $|N| = |N_0| + |N_1| \le 2 \cdot 2^{s - 2} = 2^{s - 1} < 2^s$, contradiction. (Here the \emph{double} transposition $(0\;1)(2\;3)$ requiring $s \ge 4$ is essential: a single transposition gives $|N_0| = 2^{s - 1}$ and fails to rule out $D_8 \times \mathbb{F}_2^{s - 2}$, which \emph{is} generalized dihedral since $D_8 = \mathrm{Dih}(\mathbb{Z}/4\mathbb{Z})$).
+\item \emph{Case 2: $N$ contains no element $(1, v)$.} Comparing cardinalities forces $N = \{(0, w) : w \in V\}$, so $(0, e_0) \in N$ and $t = (1, v_t)$ for some $v_t \in V$. From $t^2 = (0, v_t + \mathrm{sw}(v_t)) = (0, 0)$ we get $v_t + \mathrm{sw}(v_t) = 0$. Since $(0, e_0)^{-1} = (0, e_0)$, the dihedral inversion relation $t (0, e_0) t = (0, e_0)$ reads $v_t + \mathrm{sw}(e_0) + \mathrm{sw}(v_t) = e_0$, which simplifies to $\mathrm{sw}(e_0) = e_0$, contradicting $\mathrm{sw}(e_0) = e_1 \neq e_0$.
+\end{itemize}
+\end{proof}
+
+\begin{theorem}\textnormal{(Complete impossibility of group-induced odd-$k$ $\mathrm{URS}$ for $n \equiv 2 \pmod{4}$; \leandecl{groupInduced\_\allowbreak{}odd\_\allowbreak{}two\_\allowbreak{}mod\_\allowbreak{}four\_\allowbreak{}impossible} (\texttt{L6985})).}
+\emph{For every $n \ge 6$ with $n \equiv 2 \pmod{4}$ and every odd $k \ge 1$, there exists no generously transitive subgroup $G \le S_n$ of cardinality $k n$, and hence no subgroup $G \le S_n$ whose underlying set belongs to $\mathcal{S}_{n, k}$.}
+\end{theorem}
+
+\begin{proof}
+Suppose $G \le S_n$ is generously transitive with $|G| = k n$. Write $n = 4q + 2$ with $q \ge 1$ and $k$ odd, so $|G| = 2 m$ where $m = k(2q + 1)$ is \textbf{odd}. Exactly as in the proof of Theorem~5.2(2), the left regular representation $\rho : G \hookrightarrow S_G$ sends any element of order $2$ in $G$ to a product of $m$ disjoint transpositions (odd permutation since $m$ is odd), so $N = \ker(\mathrm{sgn} \circ \rho) \trianglelefteq G$ has index $2$ and odd order $|N| = m$.
+
+Now consider the induced action of $N$ on $[n]$. Fix any point $z \in [n]$; by the orbit-stabilizer theorem, the orbit $\mathcal{O} = N \cdot z$ has size $|\mathcal{O}|$ dividing $|N| = m$, so $|\mathcal{O}|$ is \textbf{odd}. Since $G$ is transitive on $[n]$ and $[G : N] = 2$, choosing any $t \in G \setminus N$ decomposes $[n] = N \cdot z \cup t N \cdot z$. If $t(\mathcal{O}) = \mathcal{O}$, then $[n] = \mathcal{O}$ would have odd size, contradicting $n = 4q + 2$ even; therefore $[n] = \mathcal{O}_0 \sqcup \mathcal{O}_1$ is a disjoint union of two $N$-orbits of equal odd cardinality $|\mathcal{O}_0| = |\mathcal{O}_1| = n / 2 = 2q + 1 \ge 3$.
+
+Because $|\mathcal{O}_0| = 2q + 1 \ge 3$, we may pick two \emph{distinct} points $x \neq y$ inside the \emph{same} $N$-orbit $\mathcal{O}_0$. By generous transitivity of $G$, there exists $g \in G$ with $g(x) = y$ and $g(y) = x$. Notice that every element of $G \setminus N$ exchanges $\mathcal{O}_0$ and $\mathcal{O}_1$ (since $N$ preserves $\mathcal{O}_0$ and $t(\mathcal{O}_0) = \mathcal{O}_1$); since $x \in \mathcal{O}_0$ and $g(x) = y \in \mathcal{O}_0$, we must have $g \in N$. Finally, let $r = |N| = m$ (odd): by Lagrange's theorem in $N$, $g^r = 1$; on the other hand, since $g$ swaps $x$ and $y$, $g^{2u}(x) = x$ and $g^{2u + 1}(x) = y$ for all $u \ge 0$, so $x = g^r(x) = y$ (as $r$ is odd), contradicting $x \neq y$. The second statement follows immediately from Theorem~5.2(1).
+\end{proof}
+
+\section{Quantitative \texorpdfstring{$L^1$}{L1} Reflection-Deviation Theory and Intercalate Duality}
+
+\subsection{Phase transition, parity congruence, and Eulerian/sign bounds}
+
+Recall from (1.8) the $L^1$ reflection deviation $\Delta(A)$ (\leandecl{ursDeviation} (\texttt{L199})) and its minimum $\Delta^*(n, k) = \inf\{\Delta(A) : A \in \mathrm{FR}(k n, n; k)\}$ (see \leandecl{minURSDeviation} (\texttt{L206})).
+
+\begin{theorem}\textnormal{(Attainment, parity, subadditivity, and exact zero-deviation phase transition; \leandecl{minURSDeviation\_\allowbreak{}zero\_\allowbreak{}iff\_\allowbreak{}and\_\allowbreak{}phase\_\allowbreak{}transition} (\texttt{L7243})).}
+\begin{enumerate}
+\item \emph{(Attainment.)} For all $n \ge 1$ and $k \ge 1$, $\mathrm{FR}(k n, n; k) \neq \emptyset$ (via stacked cyclic Latin squares) and there exists $A \in \mathrm{FR}(k n, n; k)$ with $\Delta(A) = \Delta^*(n, k)$.
+\item \emph{(Exactness and parity congruence.)} For every $A \in \mathrm{FR}(k n, n; k)$, $\Delta(A) = 0 \iff A \in \mathrm{URS}(n, k)$, and
+\begin{equation}
+\Delta(A) \equiv \binom{n}{2} k n \pmod{2}. \tag{6.1}
+\end{equation}
+\item \emph{(Subadditivity and $2$-step monotonicity.)} For every $n \ge 1$, $\Delta^*(n, k_1 + k_2) \le \Delta^*(n, k_1) + \Delta^*(n, k_2)$ and $\Delta^*(n, k + 2) \le \Delta^*(n, k)$.
+\item \emph{(Exact vanishing characterization.)} For all $n \ge 1$ and $k \ge 1$,
+\begin{equation}
+\Delta^*(n, k) = 0 \iff n = 1 \;\lor\; k \text{ is even} \;\lor\; \bigl(n \text{ is even and } k \ge k_{\mathrm{URS}}(n)\bigr). \tag{6.2}
+\end{equation}
+\item \emph{(Sub-threshold gap.)} For every even $n \ge 2$ and every odd $k < k_{\mathrm{URS}}(n)$, $\Delta^*(n, k)$ is an even integer satisfying $\Delta^*(n, k) \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Repeating the cyclic Latin square $C_{i, j} = i + j \pmod{n}$ vertically $k$ times constructs a member of $\mathrm{FR}(k n, n; k)$, so the nonempty subset $\{\Delta(A) : A \in \mathrm{FR}(k n, n; k)\} \subseteq \mathbb{N}$ attains its infimum.
+
+(2) $\Delta(A) = 0$ if and only if every summand $|N_A(j_1, j_2; p, q) - N_A(j_1, j_2; q, p)|$ vanishes ($j_1 < j_2, p < q$), which by antisymmetry in $(p, q)$ and symmetry in $(j_1, j_2)$ is equivalent to (1.2). Since $|a - b| \equiv a + b \pmod{2}$ for all $a, b \in \mathbb{N}$ and $\sum_{p < q} (N_A(j_1, j_2; p, q) + N_A(j_1, j_2; q, p)) = k n$ for each of the $\binom{n}{2}$ pairs $j_1 < j_2$ (every row has $A_{i, j_1} \neq A_{i, j_2}$), summing modulo $2$ yields (6.1).
+
+(3) For $A_1 \in \mathrm{FR}(k_1 n, n; k_1)$ and $A_2 \in \mathrm{FR}(k_2 n, n; k_2)$, vertical stacking $A = A_1 \oplus A_2$ adds bivariate frequencies, so the triangle inequality $|(a_1 - b_1) + (a_2 - b_2)| \le |a_1 - b_1| + |a_2 - b_2|$ gives $\Delta(A) \le \Delta(A_1) + \Delta(A_2)$; setting $k_2 = 2$ and using $\Delta^*(n, 2) = 0$ (Theorem~2.1(6)) yields $\Delta^*(n, k + 2) \le \Delta^*(n, k)$.
+
+(4) combines (1), (2), Theorem~2.1(2), (6), and Theorem~3.1(2); for (5), $k < k_{\mathrm{URS}}(n)$ gives $\Delta^*(n, k) > 0$ by (4) and evenness by (6.1) since $k n$ is even.
+\end{proof}
+
+\begin{theorem}\textnormal{(Odd-order Eulerian floor, $n \equiv 1 \pmod{4}$ Latin separation, and exact values at $n = 3, 5$; \leandecl{minURSDeviation\_\allowbreak{}odd\_\allowbreak{}eulerian\_\allowbreak{}and\_\allowbreak{}separation} (\texttt{L8131})).}
+\begin{enumerate}
+\item \emph{(Universal Eulerian floor.)} For all odd $n \ge 3$ and odd $k \ge 1$, $\Delta^*(n, k) \ge 3\binom{n}{2}$.
+\item \emph{(Latin-square sign elevation for $n \equiv 1 \pmod{4}$.)} For every $n \ge 5$ with $n \equiv 1 \pmod{4}$,
+\begin{equation}
+\Delta^*(n, 1) \ge 3\binom{n}{2} + \Bigl\lfloor \frac{(n - 1)^2}{2} \Bigr\rfloor > 3\binom{n}{2}. \tag{6.3}
+\end{equation}
+\item \emph{(Exact $n = 3$.)} $\Delta^*(3, k) = 9$ for every odd $k \ge 1$.
+\item \emph{(Exact $n = 5$ and strict $k = 1$ vs. $k \ge 3$ separation.)} $\Delta^*(5, 1) = 42$, whereas $\Delta^*(5, k) = 30$ for every odd $k \ge 3$; moreover, $\Delta(A) = 30$ is achieved by a row-simple $A \in \mathrm{FR}(15, 5; 3)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Fix $A \in \mathrm{FR}(k n, n; k)$ with $n \ge 3$ and $k$ both odd, and fix any column pair $j_1 < j_2$. Define the skew-symmetric matrix $D_{p, q} = N_A(j_1, j_2; p, q) - N_A(j_1, j_2; q, p) \in \mathbb{Z}$ ($D_{p, p} = 0$, $D_{q, p} = -D_{p, q}$) and its local deviation $S = \sum_{p < q} |D_{p, q}|$. For every symbol $p \in [n]$, column equireplication gives
+\begin{equation}
+\sum_{q \in [n]} D_{p, q} = \sum_{q \in [n]} N_A(j_1, j_2; p, q) - \sum_{q \in [n]} N_A(j_1, j_2; q, p) = k - k = 0 \tag{6.4}
+\end{equation}
+
+(zero net out-degree minus in-degree). On the other hand, as in (6.1), $S \equiv k n \equiv 1 \pmod{2}$, so $S$ is odd; in particular $S \neq 0$ and $S \neq 2$. Moreover $S = 1$ is impossible: if $S = 1$, there is a unique pair $p_0 < q_0$ with $|D_{p_0, q_0}| = 1$ and $D_{p, q} = 0$ for all other pairs, which gives $\sum_{q \in [n]} D_{p_0, q} = D_{p_0, q_0} = \pm 1 \neq 0$, contradicting (6.4). Therefore $S \ge 3$ for every $j_1 < j_2$, and summing over all $\binom{n}{2}$ column pairs yields $\Delta(A) \ge 3\binom{n}{2}$.
+
+(2) Let $A$ be an $n \times n$ Latin square ($\mathrm{FR}(n, n; 1)$). First observe the exact \emph{intercalate duality} (also proved in Theorem~6.3(1)): an \emph{intercalate} of $A$ is a $2 \times 2$ Latin subsquare, counted by
+\begin{equation}
+I(A) = \bigl|\{(i_1, i_2, j_1, j_2) : i_1 < i_2, \; j_1 < j_2, \; A_{i_1, j_1} \neq A_{i_1, j_2}, \; A_{i_1, j_1} = A_{i_2, j_2}, \; A_{i_1, j_2} = A_{i_2, j_1}\}\bigr| \tag{6.5}
+\end{equation}
+
+(\leandecl{intercalateCount} (\texttt{L212})). Because $k = 1$, for every column pair $j_1 < j_2$ and symbol pair $p < q$ both entries $u = N_A(j_1, j_2; p, q)$ and $v = N_A(j_1, j_2; q, p)$ lie in $\{0, 1\}$, and therefore satisfy $|u - v| + 2 u v = u + v$. Summing over $p < q$ and $j_1 < j_2$ gives $\Delta(A) + 2 I(A) = n\binom{n}{2}$.
+
+Now, for each symbol $p \in [n]$, let $\pi_p \in S_n$ map each column $j$ to the unique row $i = \pi_p(j)$ with $A_{i, j} = p$. For every pair of symbols $p < q$, the relative permutation $\tau_{p, q} = \pi_p^{-1} \pi_q \in S_n$ is a \textbf{derangement} ($\tau_{p, q}(j) = j \implies A_{\pi_q(j), j} = p = q$, impossible), and its number $c_2(\tau_{p, q})$ of $2$-cycles $\{j_1 < j_2\}$ ($\tau_{p, q}(j_1) = j_2$ and $\tau_{p, q}(j_2) = j_1$) counts precisely the intercalates on symbol set $\{p, q\}$: thus $I(A) = \sum_{p < q} c_2(\tau_{p, q})$.
+
+Let $n \ge 5$ with $n \equiv 1 \pmod{4}$, and let $\tau \in S_n$ be any derangement with $t = c_2(\tau)$ two-cycles. The remaining $n - 2t$ points are partitioned into $r$ cycles of length $\ge 3$. Since $n$ is odd and $2t$ is even, $n - 2t \ge 3$ (so $2t \le n - 3$). Furthermore $2t = n - 3$ is excluded when $\mathrm{sgn}(\tau) = +1$: if $2t = n - 3$, then the remaining $3$ points form a single $3$-cycle (even permutation), so $\mathrm{sgn}(\tau) = (-1)^t = (-1)^{(n - 3)/2} = -1$ because $n \equiv 1 \pmod{4}$ implies $(n - 3)/2$ is odd. Hence every \emph{even} derangement $\tau \in A_n$ satisfies $2 c_2(\tau) \le n - 5$, while every odd derangement satisfies $2 c_2(\tau) \le n - 3$.
+
+Partition $[n]$ according to $\mathrm{sgn}(\pi_p) \in \{\pm 1\}$ into $a$ symbols of sign $+1$ and $b = n - a$ symbols of sign $-1$. Since $\mathrm{sgn}(\tau_{p, q}) = \mathrm{sgn}(\pi_p) \mathrm{sgn}(\pi_q)$, the number $E$ of pairs $p < q$ with $\mathrm{sgn}(\tau_{p, q}) = +1$ satisfies $2E = a(a - 1) + b(b - 1)$, and because $a + b = n$ is odd, $|a - b| \ge 1$, giving $4E = (a + b)^2 + (a - b)^2 - 2(a + b) \ge n^2 + 1 - 2n = (n - 1)^2$. Summing the $2$-cycle bound over all $\binom{n}{2}$ pairs yields $2 I(A) \le (n - 3)\binom{n}{2} - 2E$, and hence by intercalate duality
+\begin{equation*}
+\Delta(A) = n\binom{n}{2} - 2 I(A) \ge 3\binom{n}{2} + 2E \ge 3\binom{n}{2} + \Bigl\lfloor \frac{(n - 1)^2}{2} \Bigr\rfloor.
+\end{equation*}
+
+(3) For $n = 3$ and odd $k$, (1) gives $\Delta^*(3, k) \ge 3\binom{3}{2} = 9$. Conversely, the cyclic Latin square $A_{i, j} = i + j \pmod{3}$ lies in $\mathrm{FR}(3, 3; 1)$ and has $I(A) = 0$ (no $2$-cycles in $\mathbb{Z}/3\mathbb{Z}$), so $\Delta(A) = 3\binom{3}{2} = 9$, giving $\Delta^*(3, 1) \le 9$, and $\Delta^*(3, k) \le \Delta^*(3, 1) = 9$ by Theorem~6.1(3).
+
+(4) \emph{Proof that $\Delta^*(5, 1) = 42$.} For $n = 5$, $\binom{5}{2} = 10$, $n\binom{n}{2} = 50$, and (6.3) gives $30 + 8 = 38$, corresponding to $E = \binom{a}{2} + \binom{b}{2} = 4$, which occurs uniquely when $\{a, b\} = \{2, 3\}$. We show that $\{a, b\} = \{2, 3\}$ cannot occur for any $5 \times 5$ Latin square. Suppose $\{a, b\} = \{2, 3\}$; let $\{q_1, q_2\}$ be the sign class of size $2$ and choose distinct $p_1, p_2$ in the sign class of size $3$. Then $\tau_{q_1, q_2}$ is an even derangement of $[5]$, hence a single $5$-cycle; relabeling rows and columns identifies $[5]$ with $\mathbb{Z}/5\mathbb{Z}$ so that $\tau_{q_1, q_2}(i) = i + 1$. For each $p \in \{p_1, p_2\}$, $\sigma_p = \tau_{q_1, p}$ is an odd derangement of $\mathbb{Z}/5\mathbb{Z}$ (hence a $(2, 3)$-cycle, since $5$-cycles are even) satisfying $\sigma_p(i) - i \in \{2, 3, 4\}$ for all $i \in \mathbb{Z}/5\mathbb{Z}$ (because both $\sigma_p$ and $\tau_{q_1, q_2}^{-1} \sigma_p = \tau_{q_2, p}$ are derangements). Writing the unique $2$-cycle of $\sigma_p$ as $(u\;u + 2)$ (with displacements $+2$ at $u$ and $+3$ at $u + 2$), the remaining $3$-cycle on $\{u + 1, u + 3, u + 4\}$ cannot map $u + 3 \mapsto u + 4$ (displacement $+1$), so it must be $(u + 1\;u + 4\;u + 3)$, which has displacements $+3, +4, +3$ at $u + 1, u + 4, u + 3$ respectively. In total, the set $T_p = \{i \in \mathbb{Z}/5\mathbb{Z} : \sigma_p(i) = i + 3\} = \{u + 1, u + 2, u + 3\}$ has cardinality $3$ for each $p \in \{p_1, p_2\}$. By pigeonhole ($|T_{p_1}| + |T_{p_2}| = 6 > 5$), there exists $i_0 \in T_{p_1} \cap T_{p_2}$, giving $\sigma_{p_1}(i_0) = i_0 + 3 = \sigma_{p_2}(i_0)$ and thus $\tau_{p_1, p_2}(i_0) = i_0$, contradicting $p_1 \neq p_2$.
+
+Hence $\{a, b\} \in \{\{1, 4\}, \{0, 5\}\}$, so $E = \binom{a}{2} + \binom{b}{2} \ge \binom{4}{2} = 6$, giving $\Delta(A) \ge 30 + 2 \cdot 6 = 42$ for every $5 \times 5$ Latin square. Equality $\Delta(A) = 42$ (i.e., $I(A) = 4$, the maximum number of intercalates in a $5 \times 5$ Latin square) is achieved by the explicit non-cyclic Latin square with rows $(0,1,2,3,4)$, $(1,0,3,4,2)$, $(2,3,4,0,1)$, $(3,4,1,2,0)$, $(4,2,0,1,3)$ (having $\{a, b\} = \{1, 4\}$ and $4$ intercalates sharing the top-left $2 \times 2$ block structure), so $\Delta^*(5, 1) = 42$.
+
+\emph{Proof that $\Delta^*(5, k) = 30$ for all odd $k \ge 3$.} By (1), $\Delta^*(5, k) \ge 3\binom{5}{2} = 30$; by Theorem~6.1(3), it suffices to exhibit an explicit $A \in \mathrm{FR}(15, 5; 3)$ with $\Delta(A) = 30$. Define the $15$ permutation rows (all distinct) on $\{0, 1, 2, 3, 4\}$ by $(0,1,3,4,2)$, $(0,2,1,4,3)$, $(0,2,4,3,1)$, $(1,3,2,0,4)$, $(1,3,4,2,0)$, $(1,4,0,2,3)$, $(2,0,1,3,4)$, $(2,0,4,1,3)$, $(2,4,3,1,0)$, $(3,1,0,2,4)$, $(3,1,2,4,0)$, $(3,4,0,1,2)$, $(4,0,2,3,1)$, $(4,2,3,0,1)$, and $(4,3,1,0,2)$. Each symbol occurs exactly $3$ times in each of the $5$ columns, and on every one of the $\binom{5}{2} = 10$ column pairs $j_1 < j_2$ the skew-symmetric imbalance $D(p, q)$ equals a single directed $3$-cycle of unit weight (local deviation $S = 3$, with the remaining $7$ symbol pairs balanced), giving $\Delta(A) = 10 \cdot 3 = 30$ and hence $\Delta^*(5, k) = 30$ for every odd $k \ge 3$ (\texttt{L8131}).
+\end{proof}
+
+\subsection{Intercalate duality, group Cayley squares, and even-order Latin deviation}
+
+For any group structure $G = ([n], \cdot, 1)$, its \emph{Cayley Latin square} is $\mathrm{Cay}(G)_{i, j} = i \cdot j$ (\leandecl{cayleySquare} (\texttt{L219})).
+
+\begin{theorem}\textnormal{(Intercalate duality, exact Cayley deviation, sharp $n^3/8$ non-Boolean gap, and even-order bounds; \leandecl{minURSDeviation\_\allowbreak{}intercalate\_\allowbreak{}cayley\_\allowbreak{}and\_\allowbreak{}even\_\allowbreak{}bounds} (\texttt{L8493})).}
+\begin{enumerate}
+\item \emph{(Exact intercalate duality.)} For every $n \times n$ Latin square $A \in \mathrm{FR}(n, n; 1)$,
+\begin{equation}
+\Delta(A) + 2 I(A) = n \binom{n}{2}. \tag{6.6}
+\end{equation}
+\item \emph{(Exact Cayley formula and $n^3/8$ threshold.)} For every group $G$ of order $n$ on $[n]$, writing $i_2(G) = |\{g \in G : g^2 = 1\}|$, one has $\mathrm{Cay}(G) \in \mathrm{FR}(n, n; 1)$ and
+\begin{equation}
+2 \, \Delta\bigl(\mathrm{Cay}(G)\bigr) = n^2 \bigl(n - i_2(G)\bigr); \tag{6.7}
+\end{equation}
+\end{enumerate}
+
+moreover, if $G$ fails to have exponent dividing $2$ (so $g^2 \neq 1$ for some $g \in G$), then $8 \, \Delta(\mathrm{Cay}(G)) \ge n^3$, with \textbf{equality} at $n = 8$ for the dihedral group $D_8$ of order $8$ ($i_2(D_8) = 6$, $\Delta(\mathrm{Cay}(D_8)) = 64$, $8 \cdot 64 = 512 = 8^3$).
+\begin{enumerate}
+\item \emph{(Even-order bounds at $k = 1$.)} For every $n \ge 6$ with $n \equiv 2 \pmod{4}$, $\Delta^*(n, 1) \ge n(n - 2)$; for every $s \ge 1$ and every odd $m \ge 3$,
+\begin{equation}
+\Delta^*(2^s m, 1) \le \frac{(2^s m)^2 (2^s m - 2^s)}{4}; \tag{6.8}
+\end{equation}
+\end{enumerate}
+
+and in particular $24 \le \Delta^*(6, 1) \le 36$.
+\end{theorem}
+
+\begin{proof}
+(1) was proved in the proof of Theorem~6.2(2) via $|u - v| + 2 u v = u + v$ for $u, v \in \{0, 1\}$.
+
+(2) Left and right multiplication in $G$ are bijections, so $\mathrm{Cay}(G) \in \mathrm{FR}(n, n; 1)$. For any $j_1 \neq j_2$ and $p, q \in G$, a row $i \in G$ satisfies $i j_1 = p$ and $i j_2 = q$ if and only if $i = p j_1^{-1}$ and $p j_1^{-1} j_2 = q$; setting $d = j_1^{-1} j_2 \neq 1$, we have $N(j_1, j_2; p, q) = \mathbf{1}_{p d = q}$. Consider the inner sum $\Sigma(d) = \sum_{p, q \in G} |\mathbf{1}_{p d = q} - \mathbf{1}_{q d = p}|$:
+\begin{itemize}
+\item If $d^2 = 1$, then $p d = q \iff q d = p$, so $\Sigma(d) = 0$.
+\item If $d^2 \neq 1$, then $p d \neq p d^{-1}$ for every $p$, so $|\mathbf{1}_{p d = q} - \mathbf{1}_{q d = p}| = \mathbf{1}_{q = p d} + \mathbf{1}_{q = p d^{-1}}$, giving $\Sigma(d) = 2n$.
+\end{itemize}
+
+Since $\Delta(\mathrm{Cay}(G)) = \frac{1}{4} \sum_{j_1 \neq j_2} \Sigma(j_1^{-1} j_2)$ (folding both $j_1 < j_2$ and $p < q$) and as $(j_1, j_2)$ ranges over distinct pairs in $G^2$, each $d \in G \setminus \{1\}$ appears exactly $n$ times (with $d = 1$ also satisfying $1^2 = 1$), we obtain $4 \Delta(\mathrm{Cay}(G)) = n \cdot 2n \cdot |\{d \in G : d^2 \neq 1\}| = 2 n^2 (n - i_2(G))$, proving (6.7) (note that via (6.6) this recovers $I(\mathrm{Cay}(G)) = n(i_2(G) - 1)/4$, cf. Heinrich and Wallis \cite{r7} and Browning, Stones, and Wanless \cite{r4}).
+
+Now assume there exists $a \in G$ with $a^2 \neq 1$, and assume toward a contradiction that $8 \Delta(\mathrm{Cay}(G)) < n^3$. By (6.7), $4 i_2(G) > 3n$. Set $H = \{x \in G : x^2 = 1\}$, so that $|H| = i_2(G) > 3n / 4$, and consider the translate $H a^{-1} = \{x \in G : (x a)^2 = 1\}$, which also has size $|H| > 3n / 4$. Then $|H \cap H a^{-1}| = |H| + |H a^{-1}| - |H \cup H a^{-1}| > \frac{3}{2} n - n = \frac{n}{2}$. For every $x \in H \cap H a^{-1}$, both $x^2 = 1$ and $(x a)^2 = 1$, so $x a x^{-1} = x a x = a^{-1}$. Consequently, fixing any $x_0 \in H \cap H a^{-1}$, every element of $(H \cap H a^{-1}) x_0^{-1}$ belongs to the centralizer $C_G(a) = \{g \in G : g a = a g\}$ (since $(x x_0^{-1}) a (x_0 x^{-1}) = x a^{-1} x^{-1} = a$), giving $|C_G(a)| \ge |H \cap H a^{-1}| > n / 2$. By Lagrange's theorem, $|C_G(a)|$ divides $n$, forcing $C_G(a) = G$, so $a$ is central. In particular $x_0 a = a x_0$, and combining this with $x_0 a x_0^{-1} = a^{-1}$ yields $a = a^{-1}$, i.e., $a^2 = 1$, a contradiction. Therefore $4 i_2(G) \le 3n$ (the classical $3/4$-involution theorem) and $8 \Delta(\mathrm{Cay}(G)) = 4 n^2 (n - i_2(G)) \ge n^3$. For $G = \mathrm{Dih}(\mathbb{Z}/4\mathbb{Z}) \cong D_8$ of order $8$, the elements $(b, u) \in \{0, 1\} \times \mathbb{Z}/4\mathbb{Z}$ have $(0, u)^2 = 1 \iff 2u = 0$ ($u \in \{0, 2\}$, $2$ solutions) and $(1, u)^2 = 1$ for all $u$ ($4$ solutions), giving $i_2(D_8) = 6$, $\Delta(\mathrm{Cay}(D_8)) = 64$, and $8 \cdot 64 = 512 = 8^3$.
+
+(3) For $n \ge 6$ with $n \equiv 2 \pmod{4}$ and any Latin square $A \in \mathrm{FR}(n, n; 1)$, consider the symbol-pair derangements $\tau_{p, q}$ from Theorem~6.2(2). Every derangement $\tau \in S_n$ satisfies $2 c_2(\tau) \le n$, and equality $2 c_2(\tau) = n$ holds only when $\tau$ is a product of $n / 2$ disjoint transpositions, in which case $\mathrm{sgn}(\tau) = (-1)^{n / 2} = -1$ because $n / 2$ is odd. Every even derangement $\tau \in A_n$ therefore satisfies $n - 2 c_2(\tau) \ge 4$ (since $n - 2 c_2(\tau)$ is a positive even integer and cannot equal $2$, as a derangement has no fixed points), giving $2 c_2(\tau) \le n - 4$. Summing over the $E = \binom{a}{2} + \binom{b}{2}$ even pairs and $\binom{n}{2} - E$ odd pairs yields $2 I(A) \le n\binom{n}{2} - 4 E$, where $4 E = 2(a(a - 1) + b(b - 1)) = (a + b)^2 + (a - b)^2 - 2(a + b) \ge n(n - 2)$ since $a + b = n$. By (6.6), $\Delta(A) = n\binom{n}{2} - 2 I(A) \ge 4 E \ge n(n - 2)$, equivalently $I(A) \le \frac{1}{4} n(n^2 - 3n + 4) = \frac{1}{4} n(n - 1)(n - 2) + \frac{1}{2} n$ (recovering the parity intercalate ceiling, cf. \cite{r7}).
+
+For the upper bound (6.8), let $n = 2^s m$ with $s \ge 1$ and odd $m \ge 3$, and set $G = \mathrm{Dih}(\mathbb{Z}/m\mathbb{Z}) \times (\mathbb{Z}/2\mathbb{Z})^{s - 1}$ of order $(2m) \cdot 2^{s - 1} = n$. Since $m$ is odd, $2u = 0$ implies $u = 0$ in $\mathbb{Z}/m\mathbb{Z}$, giving $i_2(\mathrm{Dih}(\mathbb{Z}/m\mathbb{Z})) = 1 + m$. Because an element of a direct product satisfies $x^2 = 1$ if and only if each coordinate does and every element of $(\mathbb{Z}/2\mathbb{Z})^{s - 1}$ has $v^2 = 1$, we obtain $i_2(G) = (m + 1) 2^{s - 1}$ and $n - i_2(G) = 2^{s - 1}(m - 1)$. Substituting into (6.7) yields the exact value $\Delta(\mathrm{Cay}(G)) = \frac{1}{2} n^2 \cdot 2^{s - 1}(m - 1) = \frac{1}{4} n^2 (2^s m - 2^s)$, hence $4 \Delta^*(2^s m, 1) \le (2^s m)^2 (2^s m - 2^s)$. Specializing to $s = 1, m = 3$ ($n = 6$, $G = D_6 \cong S_3$, $i_2(S_3) = 4$) gives $\Delta^*(6, 1) \le 36$, and combining with the lower bound $6 \cdot 4 = 24$ yields $24 \le \Delta^*(6, 1) \le 36$.
+\end{proof}
+
+Table~2 summarizes the exact and bounded values of $\Delta^*(n, k)$ obtained from Theorems~6.1--6.3 (with reference to Kwan and Sudakov \cite{r11} for typical random Latin square discrepancy behaviour).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact values and bounds for the minimal reflection deviation $\Delta^*(n, k)$.}
+\footnotesize
+\begin{tabular}{@{}rlll@{}}
+\toprule
+Order $n$ & $\Delta^*(n, 1)$ (Latin square) & $\Delta^*(n, k)$, odd $k \ge 3$ & $\Delta^*(n, k)$, even $k \ge 2$ \\
+\midrule
+$2^s$ ($s \ge 0$) & $0$ (exact; Thm.~5.1) & $0$ (exact) & $0$ (exact) \\
+$3$ & $9$ (exact; Thm.~6.2(3)) & $9$ (exact, all odd $k$) & $0$ (exact) \\
+$5$ & $42$ (exact; Thm.~6.2(4)) & $30$ (exact, all odd $k \ge 3$) & $0$ (exact) \\
+$6$ & $[24, 36]$ (Thm.~6.3(3)) & $0$ (exact, all odd $k \ge 3$) & $0$ (exact) \\
+$7$ & $[63, 147]$ (Thm.~6.2(1), $\mathbb{Z}/7\mathbb{Z}$) & $\ge 63$ (all odd $k$) & $0$ (exact) \\
+$9$ & $[140, 324]$ (Thm.~6.2(2), $\mathbb{Z}/9\mathbb{Z}$) & $\ge 108$ (Thm.~6.2(1); floor $< 140$) & $0$ (exact) \\
+$10$ & $[80, 200]$ (Thm.~6.3(3), $D_{10}$) & $0$ for all odd $k \ge 7$ & $0$ (exact) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Enumeration and Entropy of Simple \texorpdfstring{$\mathrm{URS}$}{URS} Families}
+
+Define the $k$-slice $\mathcal{S}_{n, k} = \{S \subseteq S_n : |S| = k n \text{ and } S \text{ is a set-}\mathrm{URS}\}$ (\leandecl{simpleURSSets} (\texttt{L232})) and the total family $\mathcal{S}_n = \{S \subseteq S_n : S \neq \emptyset \text{ and } S \text{ is a set-}\mathrm{URS}\}$ (\leandecl{allSimpleURSSets} (\texttt{L238})).
+
+\begin{theorem}\textnormal{(Slice counts, logarithmic entropy lower bounds, and strict global sparsity; \leandecl{simpleURS\_\allowbreak{}enumeration\_\allowbreak{}and\_\allowbreak{}entropy\_\allowbreak{}bounds} (\texttt{L9002})).}
+\begin{enumerate}
+\item \emph{(General $n \ge 3$.)} For every $t \in [1, (n - 1)! / 2]$,
+\begin{equation}
+\binom{(n - 1)! / 2}{t} \le |\mathcal{S}_{n, 2t}| \le \binom{n!}{2t n}; \tag{7.1}
+\end{equation}
+\end{enumerate}
+
+moreover $|\mathcal{S}_n| \ge 2^{(n - 1)! / 2} - 1$ and $\log(|\mathcal{S}_n| + 1) \ge \frac{1}{2n} \, n! \log 2$.
+\begin{enumerate}
+\item \emph{(Power-of-$2$ orders $n = 2^s$, $s \ge 1$.)} For every $k \in [1, (2^s - 1)!]$, $|\mathcal{S}_{2^s, k}| \ge \binom{(2^s - 1)!}{k}$, $|\mathcal{S}_{2^s}| \ge 2^{(2^s - 1)!} - 1$, and $\log(|\mathcal{S}_{2^s}| + 1) \ge \frac{1}{2^s} (2^s)! \log 2$.
+\item \emph{(Odd-slice multiplicity for even $n \ge 6$.)} Setting $M_n = (n - 1)! / 2 - (2n - 1) R_{\mathrm{bin}}(n) n$, for every $t \in [0, M_n]$,
+\begin{equation}
+|\mathcal{S}_{n, (2n - 1) R_{\mathrm{bin}}(n) + 2t}| \ge \binom{M_n}{t}. \tag{7.2}
+\end{equation}
+\item \emph{(Strict exponential sparsity in $2^{S_n}$.)} For every $n \ge 3$,
+\begin{equation}
+|\mathcal{S}_n| < 2^{n! - \binom{n}{2}}. \tag{7.3}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) and (2) If $\mathcal{F} = \{C_1, \dots, C_M\}$ is any family of pairwise disjoint nonempty set-$\mathrm{URS}$ blocks in $S_n$ of uniform size $b$, the map $\mathcal{I} \mapsto \bigsqcup_{i \in \mathcal{I}} C_i$ is injective (since $C_j \subseteq \bigsqcup_{i \in \mathcal{I}} C_i \iff j \in \mathcal{I}$ by nonemptiness and pairwise disjointness), carrying $t$-subsets of $\mathcal{F}$ into $\mathcal{S}_{n, (b / n) t}$ and nonempty subsets of $\mathcal{F}$ into $\mathcal{S}_n$. Applying this to the $M = (n - 1)! / 2$ dihedral cosets ($b = 2n$, using $n! = 2n \cdot ((n - 1)! / 2)$ so $M = n! / (2n)$) proves (1), since $\mathcal{S}_{n, 2t} \subseteq \binom{S_n}{2t n}$ gives the upper bound and taking logarithms of $|\mathcal{S}_n| + 1 \ge 2^{n! / (2n)}$ yields $\log(|\mathcal{S}_n| + 1) \ge \frac{1}{2n} n! \log 2$. Applying the same injection to the $M = (2^s - 1)! = (2^s)! / 2^s$ Boolean translation cosets ($b = 2^s$) proves (2).
+
+(3) For even $n \ge 6$, let $V \subseteq S_n$ be a set-$\mathrm{URS}$ of size $k_0 n$ with $k_0 = (2n - 1) R_{\mathrm{bin}}(n)$ (guaranteed by Theorem~4.2(1)--(4) since $R_{\mathrm{mul}}(n) \le R_{\mathrm{bin}}(n)$). Among the $(n - 1)! / 2$ dihedral cosets partitioning $S_n$, at least $M_n = (n - 1)! / 2 - k_0 n$ are disjoint from $V$; choosing a subfamily $\mathcal{F}_0$ of $M_n$ free cosets, the map $\mathcal{I} \mapsto V \sqcup \bigsqcup_{C \in \mathcal{I}} C$ is injective from $\binom{\mathcal{F}_0}{t}$ into $\mathcal{S}_{n, k_0 + 2t}$.
+
+(4) Fix $n \ge 3$ and consider the first two columns $(0, 1)$. For each unordered pair of distinct symbols $\{p, q\}$ ($p < q$; there are $R = \binom{n}{2} \ge 3$ such pairs), define the two disjoint fibers
+\begin{equation*}
+A_{p, q} = \{g \in S_n : g(0) = p, \, g(1) = q\}, \qquad B_{p, q} = \{g \in S_n : g(0) = q, \, g(1) = p\},
+\end{equation*}
+
+each of cardinality $s = (n - 2)! \ge 1$ (left multiplication by a permutation sending $(p, q) \mapsto (u, v)$ bijects fibers, and for $n \ge 3$, $s = (n - 2)! \ge 1$). The $2R$ fibers $\{A_{p, q}, B_{p, q}\}_{p < q}$ are pairwise disjoint and partition $S_n$ (since $g(0) \neq g(1)$). Every $S \in \mathcal{S}_n$ satisfies $|S \cap A_{p, q}| = |S \cap B_{p, q}|$ for every $p < q$, so reconstructing $S$ from the independent choices of $(S \cap A_{p, q}, S \cap B_{p, q})$ yields (via Vandermonde's identity)
+\begin{equation}
+|\mathcal{S}_n| + 1 \le \prod_{p < q} \Bigl(\sum_{r = 0}^{s} \binom{s}{r}^2\Bigr) = \binom{2s}{s}^R. \tag{7.4}
+\end{equation}
+
+For every $s \ge 1$, $\binom{2s}{s} \le 2^{2s - 1}$: at $s = 1$, $\binom{2}{1} = 2 = 2^1$, and for $s \ge 2$, $\binom{2s}{s} + \binom{2s}{s - 1} + \binom{2s}{s + 1} \le 2^{2s}$ with $\binom{2s}{s - 1} = \binom{2s}{s + 1} = \frac{s}{s + 1} \binom{2s}{s} \ge \frac{1}{2} \binom{2s}{s}$, so $2 \binom{2s}{s} \le \binom{2s}{s} + \frac{2s}{s + 1} \binom{2s}{s} \le 2^{2s}$. Substituting $\binom{2s}{s} \le 2^{2s - 1}$ and $2 s R = 2 (n - 2)! \binom{n}{2} = n!$ into (7.4) yields $|\mathcal{S}_n| + 1 \le (2^{2s - 1})^R = 2^{2 s R - R} = 2^{n! - \binom{n}{2}}$, so $|\mathcal{S}_n| < 2^{n! - \binom{n}{2}}$.
+\end{proof}
+
+\section{Formalization Notes and Open Problems}
+
+\subsection{Verification overview}
+
+The complete formalization in Lean 4 occupies the single source module \texttt{Arxiv260628315.lean} (namespace \texttt{Arxiv260628315}, lines 60--9079). It imports solely the three Mathlib modules \texttt{Mathlib.Algebra.Field.ZMod}, \texttt{Mathlib.GroupTheory.Perm.Fin}, and also \texttt{Mathlib.Analysis.SpecialFunctions.Pow.Real}; it depends exclusively on the standard axioms \texttt{propext}, \texttt{Quot.sound}, and \texttt{Classical.choice}, avoids all kernel reflection tactics, and separates all twenty-three public definitions cleanly from the proofs of the fifteen main theorems mapped below:
+\begin{itemize}
+\item Public definitions (23): \leandecl{bivariateFreq} at \texttt{L64}, frequency rectangles \leandecl{IsFreqRect} at \texttt{L70}, \leandecl{IsURS} at \texttt{L77}, row-simple arrays \leandecl{IsSimpleURS} at \texttt{L85}, the reduced unit predicate \leandecl{IsReducedUnitURS} at \texttt{L92}, strength-two covering arrays \leandecl{IsStrengthTwoPSCA} at \texttt{L103}, odd thresholds \leandecl{minOddURS} at \texttt{L113} and \leandecl{minOddURSSimp} at \texttt{L118}, factorizations \leandecl{IsQBF} at \texttt{L126}, the predicate \leandecl{IsHyperfactorization} at \texttt{L137}, popcount \leandecl{binaryWeight} at \texttt{L146}, explicit bounds \leandecl{qbfBinBound} at \texttt{L152} and \leandecl{qbfMulBound} at \texttt{L162}, generous transitivity via \leandecl{IsGenerouslyTransitive} at \texttt{L173}, dihedrality \leandecl{IsGenDihedralOf} at \texttt{L180}, the abstract form \leandecl{IsAbstractGenDihedral} at \texttt{L191}, asymmetry count \leandecl{ursDeviation} at \texttt{L199}, extremal asymmetry \leandecl{minURSDeviation} at \texttt{L206}, the intercalate functional named \leandecl{intercalateCount} at \texttt{L212}, group square \leandecl{cayleySquare} at \texttt{L219}, set predicate \leandecl{IsSetURS} at \texttt{L225}, the fixed-multiplicity collection \leandecl{simpleURSSets} at \texttt{L232}, and the combined set collection \leandecl{allSimpleURSSets} at \texttt{L238}.
+\item Foundations and $\mathrm{QBF}$: Theorems~2.1 (\texttt{L633}) and 2.3 (\texttt{L1487}).
+\item Quasipolynomial, exponential, and projective bounds: Theorems~3.1 (\texttt{L2049}), 3.2 (\texttt{L2190}), 3.3 (\texttt{L2240}), and 3.4 (\texttt{L2789}).
+\item Simple $\mathrm{URS}$ duality, surgery, and odd spectra: Theorems~4.1 (\texttt{L3191}) and 4.2 (\texttt{L5604}).
+\item Group rigidity, $k = 2$ parity dichotomy, and $n \equiv 2 \pmod{4}$ impossibility: Theorems~5.1 (\texttt{L6182}), 5.2 (\texttt{L6947}), and 5.3 (\texttt{L6985}).
+\item Quantitative $L^1$ deviation and intercalate/Cayley theory: Theorems~6.1 (\texttt{L7243}), 6.2 (\texttt{L8131}), and 6.3 (\texttt{L8493}).
+\item Simple $\mathrm{URS}$ enumeration and entropy: Theorem~7.1 (\texttt{L9002}).
+\end{itemize}
+
+\subsection{Open problems}
+
+Several sharp questions highlighted or opened by our results remain open:
+\begin{enumerate}
+\item \textbf{Polynomial or bounded growth of $k_{\mathrm{URS}}(n)$ and $k_{\mathrm{URS}}^{\mathrm{simp}}(n)$.} Theorems~3.1, 3.4, and 4.2 narrow the worst-case growth of both $k_{\mathrm{URS}}(n)$ and $k_{\mathrm{URS}}^{\mathrm{simp}}(n)$ from $(n - 3)!!$ to $2^{\frac{1}{2}(\log_2 n)^2 + O(\log n)}$, with $O(n^2)$ bounds on all $n = 2^s(q + 1)$ ($q \equiv 3 \pmod{4}$) and $O(n)$ bounds on all two-bit numbers $2^a + 2^b$. It remains open whether there exists an absolute exponent $d$ (for instance $d = 2$, or even $k_{\mathrm{URS}}(n) = O(1)$, cf. \cite[Section~4, p.~13]{r9}) such that $k_{\mathrm{URS}}(n) \le n^d$ (or $k_{\mathrm{URS}}^{\mathrm{simp}}(n) \le n^d$) for \emph{every} even $n \ge 2$, and conversely whether $\limsup_{m \to \infty} k_{\mathrm{URS}}(2m) = \infty$ (the only proven lower bound for non-powers of $2$ remains $k_{\mathrm{URS}}(n) \ge 3$).
+\item \textbf{Exact small thresholds.} Pin down the exact thresholds $k_{\mathrm{URS}}(10) \in \{3, 5, 7\}$ and $k_{\mathrm{URS}}^{\mathrm{simp}}(6) \in \{3, 5, 7, 9\}$ (where Theorem~5.3 rules out any subgroup construction), and $k_{\mathrm{URS}}^{\mathrm{simp}}(10) \in [3, 119]$.
+\item \textbf{Non-group rigidity at $k = 2$.} Theorem~5.2 settles the \emph{group-induced} $k = 2$ structure for odd $n$ and exhibits non-generalized-dihedral group counterexamples for even $n = 2^s \ge 16$, leaving open whether \emph{every} (not necessarily group-induced) reduced $\mathrm{URS}(n, 2)$ for odd $n \ge 9$ is uniquely determined by its top $n \times n$ Latin-like reflection pairing (i.e., whether $|\mathrm{URS}_{\mathrm{red}}(n, 2)| = L(n)$, as conjectured in \cite[Corollary~6, Proposition~3, and Section~4, pp.~12--13]{r9}), as well as the classification of non-group $\mathrm{URS}(n, 2)$ for even $n$.
+\item \textbf{Sharp minimal deviation values and asymptotic entropy.} Find the exact value of $\Delta^*(6, 1) \in [24, 36]$, determine whether $\Delta^*(n, 3) = 3\binom{n}{2}$ holds for every odd $n \ge 7$ (generalizing $\Delta^*(3, 3) = 9$ and $\Delta^*(5, 3) = 30$ in Theorem~6.2), and determine the true asymptotic order of $\log_2 |\mathcal{S}_n|$ between $\frac{1}{2n} n!$ and $n! - \Omega(n^2 \log n)$ (comparing the linear-algebraic codimension of the $\mathrm{URS}$ constraints in $\mathbb{R}^{S_n}$ against the coset lower bound of Theorem~7.1).
+\end{enumerate}
+
+\begin{thebibliography}{99}
+
+\bibitem{r1} L. D. Andersen and A. J. W. Hilton, \emph{Generalized Latin rectangles I: Construction and decomposition}, Discrete Math.\ \textbf{31} (1980), no.~2, 125--152. \url{https://doi.org/10.1016/0012-365X(80)90030-8}
+
+\bibitem{r2} John Bamberg and Lukas Klawuhn, \emph{On the association scheme of perfect matchings and their designs}, Algebr.\ Comb.\ \textbf{9} (2026), no.~3, 789--809. \url{https://doi.org/10.5802/alco.490}
+
+\bibitem{r3} Endre Boros, Dieter Jungnickel, and Scott A. Vanstone, \emph{The existence of non-trivial hyperfactorizations of $K_{2n}$}, Combinatorica \textbf{11} (1991), no.~1, 9--15. \url{https://doi.org/10.1007/BF01375468}
+
+\bibitem{r4} Joshua Browning, Douglas S. Stones, and Ian M. Wanless, \emph{Bounds on the number of autotopisms and subsquares of a Latin square}, Combinatorica \textbf{33} (2013), no.~1, 11--22. \url{https://doi.org/10.1007/s00493-013-2809-1}
+
+\bibitem{r5} Peter J. Cameron, \emph{Parallelisms of Complete Designs}, London Mathematical Society Lecture Note Series, vol.~23, Cambridge University Press, Cambridge, 1976. \url{https://doi.org/10.1017/CBO9780511662102}
+
+\bibitem{r6} Amber Gentle and Ian M. Wanless, \emph{On perfect sequence covering arrays}, Ann.\ Comb.\ \textbf{27} (2023), no.~3, 539--563. \url{https://doi.org/10.1007/s00026-022-00610-6}
+
+\bibitem{r7} Katherine Heinrich and W. D. Wallis, \emph{The maximum number of intercalates in a Latin square}, in \emph{Combinatorial Mathematics VIII} (Geelong, 1980), Lecture Notes in Mathematics, vol.~884, Springer, Berlin, 1981, pp.~221--233. \url{https://doi.org/10.1007/BFb0091822}
+
+\bibitem{r8} Enrico Iurlano, \emph{Growth of the perfect sequence covering array number}, Des.\ Codes Cryptogr.\ \textbf{91} (2023), no.~4, 1487--1494. \url{https://doi.org/10.1007/s10623-022-01168-3}
+
+\bibitem{r9} Enrico Iurlano and G\"unther R. Raidl, \emph{Pairwise reflection symmetry in frequency rectangles}, J.\ Combin.\ Des.\ (2026), Early View, art.~jcd.70050 (preprint arXiv:2606.28315, v1 June 26, 2026, v2 November 3, 2026). \url{https://doi.org/10.1002/jcd.70050}
+
+\bibitem{r10} A. D. Keedwell and J. D\'enes, \emph{Latin Squares and their Applications}, 2nd ed., Elsevier/North-Holland, Amsterdam, 2015. \url{https://doi.org/10.1016/C2014-0-03412-0}
+
+\bibitem{r11} Matthew Kwan and Benny Sudakov, \emph{Intercalates and discrepancy in random Latin squares}, Random Structures Algorithms \textbf{52} (2018), no.~2, 181--196. \url{https://doi.org/10.1002/rsa.20742}
+
+\bibitem{r12} Raphael Yuster, \emph{Perfect sequence covering arrays}, Des.\ Codes Cryptogr.\ \textbf{88} (2020), no.~3, 585--593. \url{https://doi.org/10.1007/s10623-019-00698-7}
+
+\end{thebibliography}
+
+\end{document}
